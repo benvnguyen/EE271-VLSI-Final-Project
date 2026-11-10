@@ -34,7 +34,29 @@ class ProcessingElement:
     # Handling Each Instruction
     def execute_instruction(self, instruction : ProcessingElementInstruction) -> None:
         # START IMPLEMENTATION
-        # Your Code Here
+        opcode = instruction.get_opcode().unit
+        value = instruction.get_value().uint
+
+        if opcode == PEI.RND:
+            self._handle_rnd(instruction)
+
+        elif opcode == PEI.NO_VALUE:
+            if value == PEI.MAC:
+                self._handle_mac(instruction)
+            elif value == PEI.OUT:
+                self._handle_out(instruction)
+            elif value == PEI.PASS:
+                self._handle_pass(instruction)
+            elif value == PEI.CLR:
+                self._handle_clr(instruction)
+            elif value ==PEI.NOP:
+                pass
+            else:
+                raise ValueError(f"Unknown instruction value: {value}")
+
+        else:
+            raise ValueError(f"Unknown instruction opcode: {opcode}")
+
         # END IMPLEMENTATION
         return None
 
