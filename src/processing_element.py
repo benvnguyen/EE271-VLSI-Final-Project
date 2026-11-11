@@ -130,7 +130,10 @@ class ProcessingElement:
 
     def _handle_clr(self, instruction : ProcessingElementInstruction):
         # START IMPLEMENTATION
-        # Your Code Here
+
+        self._acc_value = Bits(int=0, length=self._config.ACCUMULATION_BITWIDTH)
+        self._output_value = Bits(int=0, length=self._config.OUTPUT_BITWIDTH)
+        
         # END IMPLEMENTATION
         return None
 
