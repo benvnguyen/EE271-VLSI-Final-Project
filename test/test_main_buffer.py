@@ -14,6 +14,7 @@ def main():
     errors += test_write()
     errors += test_unknown_opcode()
     errors += test_read_every_slot()
+    errors += test_nop()
 
     # Determining the Status of All Tests
     if errors == 0:
@@ -266,6 +267,39 @@ def test_read_every_slot() -> int:
     if errors == 0:
         print("READ Every Slot Test Passed.")
         return 0
+    return 1
+
+def test_nop() -> int:
+    # NOP must leave everything alone: both read ports and all of MEM2,
+    # even with a pending value on the MEM2 input port
+
+    mem_config = MainBufferConfiguration(
+        MEM0_BITWIDTH=256,
+        MEM0_DEPTH=1024,
+        MEM1_BITWIDTH=32,
+        MEM1_DEPTH=1024,
+        MEM2_BITWIDTH=256,
+        MEM2_DEPTH=1024
+    )
+    test_main_buffer = MainBuffer(mem_config)
+    test_main_buffer.set_mem0([(2 * i) for i in range(mem_config.MEM0_DEPTH)])
+    test_main_buffer.set_mem1([(2 * i) for i in range(mem_config.MEM1_DEPTH)])
+
+    # Put known values on the read ports, then queue something to write
+    test_main_buffer.execute_instruction(assemble_test_instruction("READ INT32 130 26"))
+    mem0_before = test_main_buffer.read_mem0_output()
+    mem1_before = test_main_buffer.read_mem1_output()
+    mem2_before = list(test_main_buffer.read_mem2_bits())
+    test_main_buffer.write_mem2_input(Bits(uint=176, length=mem_config.MEM2_BITWIDTH))
+
+    test_main_buffer.execute_instruction(assemble_test_instruction("NOP"))
+
+    if (test_main_buffer.read_mem0_output() == mem0_before
+            and test_main_buffer.read_mem1_output() == mem1_before
+            and list(test_main_buffer.read_mem2_bits()) == mem2_before):
+        print("NOP Test Passed.")
+        return 0
+    print("NOP Test Failed, NOP changed a port or MEM2.")
     return 1
 
 def assemble_test_instruction(
