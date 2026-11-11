@@ -102,7 +102,18 @@ class ProcessingElement:
     def _handle_out(self, instruction : ProcessingElementInstruction):
         # Clamp each signed wide lane to its signed output range; preserve accumulation.
         # START IMPLEMENTATION
-        # Your Code Here
+
+        in_width, num_lanes, acc_width = self._lane_widths(instruction)
+        out_width = self._config.OUTPUT_BITWIDTH // num_lanes
+        acc_lanes = self._split_lanes(self._acc_value, acc_width)
+        out_lanes = []
+
+        for i in range(num_lanes):
+            # Clamp the accumulated value to the signed output range
+            clamped_value = max(min(acc_lanes[i], (1 << (out_width - 1)) - 1), -(1 << (out_width - 1)))
+            out_lanes.append(clamped_value)
+
+        self._output_value = self._pack_lanes(out_lanes, out_width)
         # END IMPLEMENTATION
         return None
 
