@@ -21,6 +21,10 @@ def main():
     errors += test_pass_int8()
     errors += test_rnd_int8()
     errors += test_clr_int8()
+    errors += test_out_clamp_boundaries_int8()
+    errors += test_out_clamp_negative_int32()
+    errors += test_out_preserves_accumulation()
+    errors += test_only_out_and_clr_change_output()
 
     # Determining the Status of All Tests
     if errors == 0:
@@ -562,6 +566,88 @@ def test_clr_int8() -> int:
     else:
         print(f"INT8 CLR Test Failed.  Value was {test_pe.get_output()}")
         return 1
+
+
+def new_test_pe() -> ProcessingElement:
+    return ProcessingElement(ProcessingElementConfiguration(
+        INPUT_BITWIDTH=32,
+        ACCUMULATION_BITWIDTH=(32*2),
+        OUTPUT_BITWIDTH=32
+    ))
+
+def pack(values : list[int], width : int) -> Bits:
+    return Bits().join([Bits(int=v, length=width) for v in values])
+
+def run(test_pe : ProcessingElement, inst_list : list[str]) -> None:
+    for elem in inst_list:
+        test_pe.execute_instruction(assemble_test_instruction(elem))
+
+def test_out_clamp_boundaries_int8() -> int:
+    # Values right at and one past each INT8 limit, to catch off-by-one clamps
+    # Lanes: 128 -> 127, 127 -> 127, -128 -> -128, -129 -> -128
+    test_pe = new_test_pe()
+    test_pe.input_a(pack([64, 127, -64, -43], 8))
+    test_pe.input_b(pack([2, 1, 2, 3], 8))
+    run(test_pe, ["MAC INT8", "OUT INT8"])
+
+    expected = pack([127, 127, -128, -128], 8)
+    if test_pe.get_output() == expected:
+        print("INT8 OUT Clamp Boundaries Test Passed.")
+        return 0
+    print(f"INT8 OUT Clamp Boundaries Test Failed.  Value was {test_pe.get_output()}, expected {expected}")
+    return 1
+
+def test_out_clamp_negative_int32() -> int:
+    # The provided INT32 test only overflows upward; -2^31 - 2 must clamp to -2^31
+    test_pe = new_test_pe()
+    test_pe.input_a(Bits(int=-1073741825, length=32))
+    test_pe.input_b(Bits(int=2, length=32))
+    run(test_pe, ["MAC INT32", "OUT INT32"])
+
+    expected = Bits(int=-(1 << 31), length=32)
+    if test_pe.get_output() == expected:
+        print("INT32 OUT Negative Clamp Test Passed.")
+        return 0
+    print(f"INT32 OUT Negative Clamp Test Failed.  Value was {test_pe.get_output()}, expected {expected}")
+    return 1
+
+def test_out_preserves_accumulation() -> int:
+    # Clamping only affects the output; the wide accumulator keeps the true sums
+    test_pe = new_test_pe()
+    test_pe.input_a(pack([100, -100], 16))
+    test_pe.input_b(pack([400, 400], 16))
+    run(test_pe, ["MAC INT16"])
+    acc_before = test_pe.get_accumulation()
+    run(test_pe, ["OUT INT16"])
+
+    if (test_pe.get_accumulation() == acc_before
+            and test_pe.get_accumulation() == pack([40000, -40000], 32)
+            and test_pe.get_output() == pack([32767, -32768], 16)):
+        print("OUT Preserves Accumulation Test Passed.")
+        return 0
+    print(f"OUT Preserves Accumulation Test Failed.  Accumulation was {test_pe.get_accumulation()}, output was {test_pe.get_output()}")
+    return 1
+
+def test_only_out_and_clr_change_output() -> int:
+    # After OUT, MAC/PASS/RND/NOP must leave the output register alone. The
+    # controller relies on this: OUT is followed by a NOP while MEM2 is written.
+    test_pe = new_test_pe()
+    test_pe.input_a(pack([5, -5, 3, -3], 8))
+    test_pe.input_b(pack([10, 10, -8, -8], 8))
+    run(test_pe, ["MAC INT8", "OUT INT8"])
+    out_after_out = test_pe.get_output()
+
+    errors = 0
+    for inst in ["MAC INT8", "PASS INT8", "RND INT8 2", "NOP INT8"]:
+        run(test_pe, [inst])
+        if test_pe.get_output() != out_after_out:
+            print(f"Output Hold Test Failed.  {inst} changed the output to {test_pe.get_output()}")
+            errors += 1
+
+    if errors == 0:
+        print("Output Hold Test Passed.")
+        return 0
+    return 1
 
 
 def assemble_test_instruction(
