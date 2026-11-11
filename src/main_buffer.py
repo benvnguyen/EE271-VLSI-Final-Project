@@ -55,8 +55,12 @@ class MainBuffer:
         return None
 
     def _handle_write(self, instruction : MemoryInstruction) -> None:
+        # Stores whatever the PEs last drove onto the MEM2 input port (one full
+        # row of PE outputs). MemBOffset and Mode are ignored: a write is always
+        # a whole word, regardless of INT8/16/32.
         # START IMPLEMENTATION
-        # Your Code Here
+        address = instruction.get_mema_offset().uint
+        self._mem2[address] = self._mem2_input_port
         # END IMPLEMENTATION
         return None
 
