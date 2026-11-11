@@ -4,6 +4,13 @@
 
 **Due:** Friday, Nov 13, 11:59 PM PST (Gradescope)
 
+## Staff clarifications
+
+Answers from the course staff that refine the handout. Not part of the original PDF.
+
+- **MAC overflow is not graded.** What happens when an accumulator lane overflows (§3.1, `MAC`) will not be tested or graded.
+- **OUT must clamp, not truncate.** Each lane must use signed clamping (saturation) during `OUT`, as in the formula in §3.1 — never truncation of the accumulator bits.
+
 ## Contents
 
 1. [Introduction](#1-introduction)
