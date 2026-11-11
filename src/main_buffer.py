@@ -49,8 +49,15 @@ class MainBuffer:
         return None
 
     def _handle_read(self, instruction : MemoryInstruction) -> None:
+        # MEM0 always returns one full row (one input word per PE), in every mode.
+        # MEM1 returns one full word here, which is correct for INT32; INT16/INT8
+        # sub-word selection is not handled yet.
         # START IMPLEMENTATION
-        # Your Code Here
+        mem0_address = instruction.get_mema_offset().uint
+        mem1_address = instruction.get_memb_offset().uint
+
+        self._mem0_output_port = self._mem0[mem0_address]
+        self._mem1_output_port = self._mem1[mem1_address]
         # END IMPLEMENTATION
         return None
 
