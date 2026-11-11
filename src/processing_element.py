@@ -119,7 +119,12 @@ class ProcessingElement:
 
     def _handle_pass(self, instruction : ProcessingElementInstruction):
         # START IMPLEMENTATION
-        # Your Code Here
+        
+        in_width, num_lanes, acc_width = self._lane_widths(instruction)
+        a_lanes = self._split_lanes(self._input_a_value, in_width)
+
+        self._acc_value = self._pack_lanes(a_lanes, acc_width)
+
         # END IMPLEMENTATION
         return None
 
