@@ -13,6 +13,7 @@ def main():
     errors = errors + run_test(768,64,12345,Mode.INT32, 13)
     errors = errors + run_test(64,3,0,Mode.INT8, 9)
     errors = errors + test_single_steps()
+    errors = errors + test_independent_increments()
 
     # Determining the Status of All Tests
     if errors == 0:
@@ -96,6 +97,57 @@ def test_single_steps() -> int:
         print("Single Step Test Passed!")
         return 0
     print(f"Single Step Test Failed!  MEM2[3] was {mem2[3]} (expected {expected_mac}), MEM2[4] was {mem2[4]} (expected {expected_pass})")
+    return 1
+
+
+def test_independent_increments() -> int:
+    # Compiled programs always step MemA and MemB together (increments "1 1" or
+    # "0 0"), so a swapped or shared increment would go unnoticed. Here one
+    # address walks while the other stays put, from non-zero starting offsets.
+    accel_config, inst_config = generate_accelerator_and_instruction_configuration(
+        processing_element_accumulation_bitwidth=64,
+        processing_element_count=2,
+        controller_counter_bitwidth=10
+    )
+    assembler = Assembler(inst_config)
+    accel = Accelerator(accel_config)
+
+    # MEM0[k] gives PE0 k+1 and PE1 -(k+2); MEM1[j] holds j+1. Distinct values,
+    # so reading the wrong address changes the sums.
+    buffer_config = accel_config.BUFFER_CONFIG
+    mem0 = [Bits().join([Bits(int=k + 1, length=32), Bits(int=-(k + 2), length=32)]) for k in range(buffer_config.MEM0_DEPTH)]
+    mem1 = [Bits(int=j + 1, length=32) for j in range(buffer_config.MEM1_DEPTH)]
+    accel.set_memory(mem0, mem1)
+
+    instructions = assembler.assemble_instructions([
+        # MemA walks 0,1,2; MemB stays at 5 (x = 6):
+        #   PE0 = 6 * (1 + 2 + 3) = 36,  PE1 = 6 * (-2 - 3 - 4) = -54
+        "NOP | CLR INT32 | 1 0 0",
+        "READ INT32 0 5 | MAC INT32 | 3 1 0",
+        "NOP | OUT INT32 | 1 0 0",
+        "WRITE 7 | NOP INT32 | 1 0 0",
+        # MemA stays at 2 (PE0 3, PE1 -4); MemB walks 5,6,7 (x = 6 + 7 + 8 = 21):
+        #   PE0 = 3 * 21 = 63,  PE1 = -4 * 21 = -84
+        "NOP | CLR INT32 | 1 0 0",
+        "READ INT32 2 5 | MAC INT32 | 3 0 1",
+        "NOP | OUT INT32 | 1 0 0",
+        "WRITE 8 | NOP INT32 | 1 0 0",
+    ])
+    accel.execute_instructions(instructions)
+
+    expected_a_walks = Bits().join([Bits(int=36, length=32), Bits(int=-54, length=32)])
+    expected_b_walks = Bits().join([Bits(int=63, length=32), Bits(int=-84, length=32)])
+    mem2 = accel.get_mem2()
+
+    # Running an instruction must not change its stored offsets
+    a_walk_inst = instructions[1].get_mem_instruction()
+    offsets_kept = (a_walk_inst.get_mema_offset().uint == 0) and (a_walk_inst.get_memb_offset().uint == 5)
+
+    if mem2[7] == expected_a_walks and mem2[8] == expected_b_walks and offsets_kept:
+        print("Independent Increments Test Passed!")
+        return 0
+    print(f"Independent Increments Test Failed!  MEM2[7] was {mem2[7]} (expected {expected_a_walks}), "
+          f"MEM2[8] was {mem2[8]} (expected {expected_b_walks}), instruction offsets kept: {offsets_kept}")
     return 1
 
 
