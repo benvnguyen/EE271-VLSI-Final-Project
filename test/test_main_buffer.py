@@ -12,6 +12,7 @@ def main():
     errors += test_read_int16()
     errors += test_read_int8()
     errors += test_write()
+    errors += test_unknown_opcode()
 
     # Determining the Status of All Tests
     if errors == 0:
@@ -198,6 +199,30 @@ def test_write() -> int:
     else:
         print(f"WRITE Test Failed.")
         return 1
+
+def test_unknown_opcode() -> int:
+
+    mem_config = MainBufferConfiguration(
+        MEM0_BITWIDTH=256,
+        MEM0_DEPTH=1024,
+        MEM1_BITWIDTH=32,
+        MEM1_DEPTH=1024,
+        MEM2_BITWIDTH=256,
+        MEM2_DEPTH=1024
+    )
+    test_main_buffer = MainBuffer(mem_config)
+
+    # The 2-bit opcode field can encode 3, which is not a defined memory instruction
+    inst = assemble_test_instruction("NOP")
+    inst.set_opcode(3)
+
+    try:
+        test_main_buffer.execute_instruction(inst)
+    except ValueError:
+        print("Unknown Opcode Test Passed.")
+        return 0
+    print("Unknown Opcode Test Failed, no ValueError raised.")
+    return 1
 
 def assemble_test_instruction(
         test_inst_str : str,

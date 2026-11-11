@@ -35,7 +35,16 @@ class MainBuffer:
 
     def execute_instruction(self, instruction : MemoryInstruction) -> None:
         # START IMPLEMENTATION
-        # Your Code Here
+        opcode = instruction.get_opcode().uint
+
+        if opcode == MI.READ:
+            self._handle_read(instruction)
+        elif opcode == MI.WRITE:
+            self._handle_write(instruction)
+        elif opcode == MI.NOP:
+            pass
+        else:
+            raise ValueError(f"Unknown memory instruction opcode: {opcode}")
         # END IMPLEMENTATION
         return None
 
