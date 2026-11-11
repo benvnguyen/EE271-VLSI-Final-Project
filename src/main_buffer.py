@@ -64,17 +64,24 @@ class MainBuffer:
         self._mem0_output_port = self._mem0[mem0_address]
 
         element_width = Mode.bitwidth(instruction.get_mode().uint)
+        # How many slots one MEM1 word holds (INT8: 4, INT16: 2, INT32: 1)
         elements_per_word = self._buffer_config.MEM1_BITWIDTH // element_width
+        # Offset bits needed to name a slot: log2 of the slot count (INT8: 2)
         slot_bits = elements_per_word.bit_length() - 1
 
         memb_offset = instruction.get_memb_offset().uint
+        # Drop the slot bits to get the word: same as offset // elements_per_word
         mem1_address = memb_offset >> slot_bits
+        # Keep only the slot bits: same as offset % elements_per_word
         slot = memb_offset & (elements_per_word - 1)
 
-        # cut() lists elements MSB-first, so slot 0 (the LSBs) is the last entry
+        # cut() lists elements left to right (MSB first), but slots count from
+        # the right (slot 0 = LSBs), so slot k is mirrored to index n-1-k.
+        # e.g. INT8 word [x27, x26, x25, x24]: slot 1 -> index 2 -> x25
         elements = list(self._mem1[mem1_address].cut(element_width))
         selected = elements[elements_per_word - 1 - slot]
 
+        # Copy into every slot: all PE lanes multiply by this same element
         self._mem1_output_port = Bits().join([selected] * elements_per_word)
         # END IMPLEMENTATION
         return None
