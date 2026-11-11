@@ -76,6 +76,26 @@ class Accelerator:
 
     def execute_instruction(self, instruction : Instruction):
         # START IMPLEMENTATION
-        # Your Code Here
+        mem_instruction = instruction.get_mem_instruction()
+        pe_instruction  = instruction.get_pe_instruction()
+        input_width     = self._controller_config.PE_CONFIG.INPUT_BITWIDTH
+
+        # Memory acts first: a READ's data reaches the PEs in this same step, and
+        # a WRITE stores the outputs the PEs produced on earlier steps (e.g. OUT).
+        self._main_buffer.execute_instruction(mem_instruction)
+
+        # SIMD: every PE runs the same instruction on different data. The MEM1
+        # word (the vector) is broadcast to all PEs as input A; the MEM0 row (the
+        # matrix) is sliced so PE i gets slice i, counted from the MSB end, which
+        # is the order the compiler packs rows in.
+        vector_word = self._main_buffer.read_mem1_output()
+        matrix_row  = self._main_buffer.read_mem0_output()
+        for pe, matrix_word in zip(self._pe_array, matrix_row.cut(input_width)):
+            pe.input_a(vector_word)
+            pe.input_b(matrix_word)
+            pe.execute_instruction(pe_instruction)
+
+        # Rejoin the PE outputs in the same order, ready for the next WRITE
+        self._main_buffer.write_mem2_input(Bits().join([pe.get_output() for pe in self._pe_array]))
         # END IMPLEMENTATION
         return 0
