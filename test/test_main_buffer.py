@@ -13,6 +13,7 @@ def main():
     errors += test_read_int8()
     errors += test_write()
     errors += test_unknown_opcode()
+    errors += test_read_every_slot()
 
     # Determining the Status of All Tests
     if errors == 0:
@@ -222,6 +223,49 @@ def test_unknown_opcode() -> int:
         print("Unknown Opcode Test Passed.")
         return 0
     print("Unknown Opcode Test Failed, no ValueError raised.")
+    return 1
+
+def test_read_every_slot() -> int:
+    # The provided READ tests only use slot 0. Store vector element n so that it
+    # is found at MemBOffset n, then check every slot in INT16 and INT8.
+
+    mem_config = MainBufferConfiguration(
+        MEM0_BITWIDTH=256,
+        MEM0_DEPTH=1024,
+        MEM1_BITWIDTH=32,
+        MEM1_DEPTH=1024,
+        MEM2_BITWIDTH=256,
+        MEM2_DEPTH=1024
+    )
+
+    # Distinct values per element, including negatives, so a wrong slot or a
+    # sign/endianness mix-up shows up as a mismatch
+    def element(n : int) -> int:
+        return (n % 50) - 25
+
+    errors = 0
+    for mode_str, width in [("INT16", 16), ("INT8", 8)]:
+        per_word = 32 // width
+        test_main_buffer = MainBuffer(mem_config)
+        test_main_buffer.set_mem1_bits([
+            # Slot 0 is the least-significant element, so join it last
+            Bits().join([
+                Bits(int=element(word * per_word + slot), length=width)
+                for slot in reversed(range(per_word))
+            ])
+            for word in range(mem_config.MEM1_DEPTH)
+        ])
+
+        for offset in range(24, 24 + 2 * per_word):
+            test_main_buffer.execute_instruction(assemble_test_instruction(f"READ {mode_str} 0 {offset}"))
+            expected = Bits().join([Bits(int=element(offset), length=width)] * per_word)
+            if test_main_buffer.read_mem1_output() != expected:
+                print(f"READ {mode_str} slot test failed at MemBOffset {offset}: got {test_main_buffer.read_mem1_output()}, expected {expected}.")
+                errors += 1
+
+    if errors == 0:
+        print("READ Every Slot Test Passed.")
+        return 0
     return 1
 
 def assemble_test_instruction(

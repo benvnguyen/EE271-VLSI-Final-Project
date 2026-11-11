@@ -50,14 +50,32 @@ class MainBuffer:
 
     def _handle_read(self, instruction : MemoryInstruction) -> None:
         # MEM0 always returns one full row (one input word per PE), in every mode.
-        # MEM1 returns one full word here, which is correct for INT32; INT16/INT8
-        # sub-word selection is not handled yet.
+        #
+        # MEM1 holds the vector, packed several elements per word in INT16/INT8,
+        # and MemBOffset counts *elements*, not words. So the offset splits in two:
+        #   low bits  -> slot within the word (MemBOffset[0] in INT16, [1:0] in INT8),
+        #                counted from the least-significant end (slot 0 = LSBs)
+        #   high bits -> word address in MEM1 (MemBOffset[MSB:1] / [MSB:2])
+        # e.g. INT8, offset 25 -> word 25 // 4 = 6, slot 25 % 4 = 1.
+        # The chosen element is replicated to fill the port, because every lane of
+        # every PE multiplies by the same vector element this step.
         # START IMPLEMENTATION
         mem0_address = instruction.get_mema_offset().uint
-        mem1_address = instruction.get_memb_offset().uint
-
         self._mem0_output_port = self._mem0[mem0_address]
-        self._mem1_output_port = self._mem1[mem1_address]
+
+        element_width = Mode.bitwidth(instruction.get_mode().uint)
+        elements_per_word = self._buffer_config.MEM1_BITWIDTH // element_width
+        slot_bits = elements_per_word.bit_length() - 1
+
+        memb_offset = instruction.get_memb_offset().uint
+        mem1_address = memb_offset >> slot_bits
+        slot = memb_offset & (elements_per_word - 1)
+
+        # cut() lists elements MSB-first, so slot 0 (the LSBs) is the last entry
+        elements = list(self._mem1[mem1_address].cut(element_width))
+        selected = elements[elements_per_word - 1 - slot]
+
+        self._mem1_output_port = Bits().join([selected] * elements_per_word)
         # END IMPLEMENTATION
         return None
 
