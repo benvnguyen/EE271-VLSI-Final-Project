@@ -31,10 +31,31 @@ class ProcessingElement:
     def input_b(self, value : Bits) -> None:
         self._input_b_value = value
 
+    # Lane Helper Functions
+
+    # One signed Python int per lane, e.g. INT8 on a 32-bit word -> 4 ints.
+    @staticmethod
+    def _split_lanes(word : Bits, lane_width : int) -> list[int]:
+        return [lane.int for lane in word.cut(lane_width)]
+
+    # Inverse of _split_lanes, wraps around if there's overflow
+    @staticmethod
+    def _pack_lanes(values : list[int], lane_width : int) -> Bits:
+        mask = (1 << lane_width) - 1
+        return Bits().join([Bits(uint=(v & mask), length=lane_width) for v in values])
+
+    # Return the lane widths for the given instruction
+    def _lane_widths(self, instruction : ProcessingElementInstruction) -> tuple[int, int, int]:
+        in_width  = instruction.get_mode_bitwidth()
+        num_lanes = self._config.INPUT_BITWIDTH // in_width
+        acc_width = self._config.ACCUMULATION_BITWIDTH // num_lanes
+        return in_width, num_lanes, acc_width
+    
+
     # Handling Each Instruction
     def execute_instruction(self, instruction : ProcessingElementInstruction) -> None:
         # START IMPLEMENTATION
-        opcode = instruction.get_opcode().unit
+        opcode = instruction.get_opcode().uint
         value = instruction.get_value().uint
 
         if opcode == PEI.RND:
@@ -61,8 +82,20 @@ class ProcessingElement:
         return None
 
     def _handle_mac(self, instruction : ProcessingElementInstruction):
+        # For EACH lane independently:  acc_lane = acc_lane + (a_lane * b_lane)
+        # Lanes never mix: no summing across lanes. Changes the accumulator only.
         # START IMPLEMENTATION
-        # Your Code Here
+
+        in_width, num_lanes, acc_width = self._lane_widths(instruction)
+        a_lanes = self._split_lanes(self._input_a_value, in_width)
+        b_lanes = self._split_lanes(self._input_b_value, in_width)
+        acc_lanes = self._split_lanes(self._acc_value, acc_width)
+
+        for i in range(num_lanes):
+            acc_lanes[i] += a_lanes[i] * b_lanes[i]
+
+        self._acc_value = self._pack_lanes(acc_lanes, acc_width)
+
         # END IMPLEMENTATION
         return None
 
