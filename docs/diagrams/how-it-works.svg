@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="1400" height="1180" viewBox="0 0 1400 1180" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#bf3989"/></marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b6bcb"/></marker>
+    <style>
+      .h1 { font-size: 28px; font-weight: 700; fill: #1f2328; }
+      .sub { font-size: 15px; fill: #59636e; }
+      .h2 { font-size: 19px; font-weight: 700; fill: #1f2328; }
+      .num { font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .t { font-size: 14px; fill: #1f2328; }
+      .tc { font-size: 14px; fill: #1f2328; text-anchor: middle; }
+      .b { font-size: 14px; font-weight: 700; fill: #1f2328; }
+      .bc { font-size: 15px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .m { font-size: 13px; fill: #1f2328; font-family: 'SF Mono', Menlo, Consolas, monospace; }
+      .mc { font-size: 13px; fill: #1f2328; font-family: 'SF Mono', Menlo, Consolas, monospace; text-anchor: middle; }
+      .mm { font-size: 13px; fill: #59636e; font-family: 'SF Mono', Menlo, Consolas, monospace; }
+      .muted { font-size: 13px; fill: #59636e; }
+      .mutedc { font-size: 13px; fill: #59636e; text-anchor: middle; }
+      .small { font-size: 12px; fill: #59636e; }
+      .smallc { font-size: 12px; fill: #59636e; text-anchor: middle; }
+      .panel { fill: #ffffff; stroke: #d0d7de; stroke-width: 1.2; }
+      .given { fill: #f6f8fa; stroke: #8c959f; }
+      .ours { fill: #ddf4ff; stroke: #0b6bcb; stroke-width: 1.6; }
+      .mem { fill: #f6f8fa; stroke: #8c959f; }
+      .pe { fill: #fff8c5; stroke: #bf8700; }
+    </style>
+  </defs>
+  <rect width="1400" height="1180" fill="#fafaf7"/>
+
+  <text x="40" y="52" class="h1">How the SIMD accelerator simulator works</text>
+  <text x="40" y="80" class="sub">EE271 Assignment #1 · computes y = M · x · full spec: docs/project/part1.md</text>
+
+  <!-- ===== 1. Pipeline ===== -->
+  <rect x="40" y="100" width="1320" height="230" rx="10" class="panel"/>
+  <circle cx="68" cy="130" r="13" fill="#1f2328"/><text x="68" y="135" class="num">1</text>
+  <text x="92" y="137" class="h2">From a matrix to an answer: what each file does</text>
+  <rect x="1050" y="118" width="110" height="24" rx="12" class="given"/><text x="1105" y="135" class="smallc">provided</text>
+  <rect x="1170" y="118" width="170" height="24" rx="12" class="ours"/><text x="1255" y="135" class="smallc" style="fill:#0b6bcb">we implement</text>
+
+  <rect x="60" y="160" width="190" height="130" rx="8" class="given"/>
+  <text x="155" y="186" class="bc">Inputs</text>
+  <text x="155" y="206" class="mc">test_accelerator.py</text>
+  <text x="155" y="234" class="tc">random matrix M</text>
+  <text x="155" y="254" class="tc">and vector x</text>
+
+  <rect x="280" y="160" width="190" height="130" rx="8" class="given"/>
+  <text x="375" y="186" class="bc">Compiler</text>
+  <text x="375" y="206" class="mc">compiler.py</text>
+  <text x="375" y="234" class="tc">packs M's columns into</text>
+  <text x="375" y="252" class="tc">MEM0, x into MEM1;</text>
+  <text x="375" y="270" class="tc">writes the program</text>
+
+  <rect x="500" y="160" width="190" height="130" rx="8" class="given"/>
+  <text x="595" y="186" class="bc">Assembler</text>
+  <text x="595" y="206" class="mc">assembler.py</text>
+  <text x="595" y="234" class="tc">assembly text →</text>
+  <text x="595" y="252" class="tc">bit-level instructions</text>
+
+  <rect x="720" y="160" width="190" height="130" rx="8" class="ours"/>
+  <text x="815" y="186" class="bc">Controller</text>
+  <text x="815" y="206" class="mc">accelerator.py</text>
+  <text x="815" y="234" class="tc">runs each instruction</text>
+  <text x="815" y="252" class="tc">Count + 1 times,</text>
+  <text x="815" y="270" class="tc">stepping addresses</text>
+
+  <rect x="940" y="160" width="190" height="130" rx="8" class="ours"/>
+  <text x="1035" y="186" class="bc">Buffer + PEs</text>
+  <text x="1035" y="206" class="mc">main_buffer.py</text>
+  <text x="1035" y="222" class="mc">processing_element.py</text>
+  <text x="1035" y="250" class="tc">move data / do the</text>
+  <text x="1035" y="268" class="tc">math (see below)</text>
+
+  <rect x="1160" y="160" width="180" height="130" rx="8" class="given"/>
+  <text x="1250" y="186" class="bc">Check</text>
+  <text x="1250" y="206" class="mc">compiler.py</text>
+  <text x="1250" y="234" class="tc">read y out of MEM2,</text>
+  <text x="1250" y="252" class="tc">compare with</text>
+  <text x="1250" y="270" class="mc">numpy M @ x</text>
+
+  <line x1="252" y1="225" x2="278" y2="225" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="472" y1="225" x2="498" y2="225" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="692" y1="225" x2="718" y2="225" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="912" y1="225" x2="938" y2="225" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="1132" y1="225" x2="1158" y2="225" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="60" y="316" class="muted">Part 1 = this Python model. Part 2 builds the same design in RTL; Part 3 optimizes its power, performance and area.</text>
+
+  <!-- ===== 2. One step ===== -->
+  <rect x="40" y="350" width="760" height="420" rx="10" class="panel"/>
+  <circle cx="68" cy="380" r="13" fill="#1f2328"/><text x="68" y="385" class="num">2</text>
+  <text x="92" y="387" class="h2">One step of the hardware</text>
+
+  <rect x="320" y="410" width="190" height="56" rx="6" class="mem"/>
+  <text x="415" y="433" class="bc">MEM1 · vector</text>
+  <text x="415" y="453" class="smallc">one x[j], copied to fill the word</text>
+
+  <rect x="60" y="490" width="170" height="160" rx="6" class="mem"/>
+  <text x="145" y="540" class="bc">MEM0 · matrix</text>
+  <text x="145" y="562" class="smallc">one word = one column</text>
+  <text x="145" y="578" class="smallc">of M; PE i gets slice i</text>
+
+  <rect x="320" y="500" width="190" height="40" rx="8" class="pe"/><text x="415" y="525" class="bc">PE 0</text>
+  <rect x="320" y="550" width="190" height="40" rx="8" class="pe"/><text x="415" y="575" class="bc">PE 1</text>
+  <text x="415" y="606" class="mc">⋮</text>
+  <rect x="320" y="612" width="190" height="40" rx="8" class="pe"/><text x="415" y="637" class="bc">PE N−1</text>
+
+  <rect x="600" y="490" width="170" height="160" rx="6" class="mem"/>
+  <text x="685" y="560" class="bc">MEM2 · results</text>
+  <text x="685" y="582" class="smallc">PE outputs, joined</text>
+
+  <!-- broadcast A -->
+  <path d="M415,468 L415,480 L290,480 L290,632 L316,632" fill="none" stroke="#bf3989" stroke-width="1.6" stroke-dasharray="6 3" marker-end="url(#arrA)"/>
+  <line x1="290" y1="512" x2="316" y2="512" stroke="#bf3989" stroke-width="1.6" stroke-dasharray="6 3" marker-end="url(#arrA)"/>
+  <line x1="290" y1="562" x2="316" y2="562" stroke="#bf3989" stroke-width="1.6" stroke-dasharray="6 3" marker-end="url(#arrA)"/>
+  <text x="244" y="471" class="small" style="fill:#bf3989">input A (same for all)</text>
+  <!-- slices B -->
+  <line x1="232" y1="528" x2="316" y2="528" stroke="#0b6bcb" stroke-width="1.6" marker-end="url(#arrB)"/>
+  <line x1="232" y1="578" x2="316" y2="578" stroke="#0b6bcb" stroke-width="1.6" marker-end="url(#arrB)"/>
+  <line x1="232" y1="642" x2="316" y2="642" stroke="#0b6bcb" stroke-width="1.6" marker-end="url(#arrB)"/>
+  <text x="236" y="668" class="small" style="fill:#0b6bcb">input B (own slice each)</text>
+  <!-- outputs -->
+  <line x1="512" y1="520" x2="596" y2="540" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="512" y1="570" x2="596" y2="570" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="512" y1="632" x2="596" y2="600" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <text x="60" y="702" class="t"><tspan font-weight="700">Order inside a step:</tspan>  ① memory (READ / WRITE / NOP)  →  ② every PE runs</text>
+  <text x="60" y="722" class="t">the same instruction on its own data (SIMD)  →  ③ PE outputs go to MEM2's input.</text>
+  <text x="60" y="748" class="muted">So a READ feeds the PEs in the same step, and a WRITE stores results from an earlier step.</text>
+
+  <!-- ===== 3. Instructions & program ===== -->
+  <rect x="820" y="350" width="540" height="420" rx="10" class="panel"/>
+  <circle cx="848" cy="380" r="13" fill="#1f2328"/><text x="848" y="385" class="num">3</text>
+  <text x="872" y="387" class="h2">One instruction, and one block's program</text>
+
+  <rect x="845" y="410" width="120" height="40" class="mem"/><text x="905" y="435" class="mc">memory inst</text>
+  <rect x="965" y="410" width="110" height="40" class="pe"/><text x="1020" y="435" class="mc">PE inst</text>
+  <rect x="1075" y="410" width="80" height="40" class="ours"/><text x="1115" y="435" class="mc">Count</text>
+  <rect x="1155" y="410" width="90" height="40" class="ours"/><text x="1200" y="435" class="mc">A inc</text>
+  <rect x="1245" y="410" width="90" height="40" class="ours"/><text x="1290" y="435" class="mc">B inc</text>
+  <text x="845" y="474" class="small">Runs Count + 1 times; MEM addresses A and B grow by their increments each run.</text>
+
+  <text x="845" y="506" class="b">Compiled program for each block of rows:</text>
+  <text x="845" y="534" class="m">NOP           | CLR | 1 0 0</text>
+  <text x="1150" y="534" class="small">zero the PEs</text>
+  <text x="845" y="558" class="m">READ  base 0  | MAC | cols 1 1</text>
+  <text x="1150" y="558" class="small">one run per column</text>
+  <text x="845" y="582" class="m">NOP           | OUT | 1 0 0</text>
+  <text x="1150" y="582" class="small">clamp → output</text>
+  <text x="845" y="606" class="m">WRITE block   | NOP | 1 0 0</text>
+  <text x="1150" y="606" class="small">save y to MEM2</text>
+  <text x="845" y="626" class="small">(last field in the assembly = how many times to run the line)</text>
+
+  <text x="845" y="660" class="t"><tspan font-weight="700">Rows → PEs:</tspan> each PE lane owns one row of M.</text>
+  <text x="845" y="684" class="t"><tspan font-weight="700">Columns → runs:</tspan> run j does  y_row += M[row][j] · x[j]</text>
+  <text x="845" y="704" class="t">for every row at once.</text>
+  <text x="845" y="738" class="muted">WRITE needs its own step: memory acts before the PEs,</text>
+  <text x="845" y="756" class="muted">so it can only store outputs from an earlier step (the OUT).</text>
+
+  <!-- ===== 4. Cheat sheets ===== -->
+  <rect x="40" y="790" width="1320" height="370" rx="10" class="panel"/>
+  <circle cx="68" cy="820" r="13" fill="#1f2328"/><text x="68" y="825" class="num">4</text>
+  <text x="92" y="827" class="h2">Cheat sheet</text>
+
+  <!-- PE -->
+  <text x="60" y="862" class="b">PE instructions</text>
+  <text x="60" y="886" class="lbl b" style="font-size:13px">Instr</text><text x="140" y="886" class="b" style="font-size:13px;fill:#8250df">Accumulator</text><text x="330" y="886" class="b" style="font-size:13px;fill:#0a7d6e">Output</text>
+  <line x1="60" y1="894" x2="480" y2="894" stroke="#d0d7de"/>
+  <text x="60" y="916" class="m">MAC</text><text x="140" y="916" class="m">+= A × B</text><text x="330" y="916" class="mm">kept</text>
+  <text x="60" y="940" class="m">PASS</text><text x="140" y="940" class="m">= A (sign-extended)</text><text x="330" y="940" class="mm">kept</text>
+  <text x="60" y="964" class="m">RND s</text><text x="140" y="964" class="m">÷ 2^s, ties to even</text><text x="330" y="964" class="mm">kept</text>
+  <text x="60" y="988" class="m">OUT</text><text x="140" y="988" class="mm">kept</text><text x="330" y="988" class="m">= clamp(acc)</text>
+  <text x="60" y="1012" class="m">CLR</text><text x="140" y="1012" class="m">= 0</text><text x="330" y="1012" class="m">= 0</text>
+  <text x="60" y="1036" class="m">NOP</text><text x="140" y="1036" class="mm">kept</text><text x="330" y="1036" class="mm">kept</text>
+  <text x="60" y="1066" class="small">All per lane. OUT clamps to the signed range,</text>
+  <text x="60" y="1082" class="small">never truncates. MAC overflow is not graded.</text>
+
+  <!-- Memory -->
+  <text x="530" y="862" class="b">Memory instructions</text>
+  <line x1="530" y1="894" x2="900" y2="894" stroke="#d0d7de"/>
+  <text x="530" y="916" class="m">READ</text><text x="600" y="916" class="m">port0 ← MEM0[A]</text>
+  <text x="600" y="940" class="m">port1 ← one x from MEM1, copied</text>
+  <text x="530" y="964" class="m">WRITE</text><text x="600" y="964" class="m">MEM2[A] ← PE outputs</text>
+  <text x="530" y="988" class="m">NOP</text><text x="600" y="988" class="mm">nothing</text>
+  <text x="530" y="1022" class="small">MemB counts vector elements, not words:</text>
+  <text x="530" y="1040" class="m">word = B // per_word</text>
+  <text x="530" y="1058" class="m">slot = B %  per_word  (slot 0 = LSBs)</text>
+
+  <!-- Modes -->
+  <text x="950" y="862" class="b">Modes (32-bit inputs, 64-bit accumulator)</text>
+  <text x="950" y="886" class="b" style="font-size:13px">Mode</text><text x="1030" y="886" class="b" style="font-size:13px">Lanes</text><text x="1100" y="886" class="b" style="font-size:13px">In</text><text x="1160" y="886" class="b" style="font-size:13px">Acc</text><text x="1230" y="886" class="b" style="font-size:13px">Out</text>
+  <line x1="950" y1="894" x2="1330" y2="894" stroke="#d0d7de"/>
+  <text x="950" y="916" class="m">INT8</text><text x="1030" y="916" class="m">4</text><text x="1100" y="916" class="m">8</text><text x="1160" y="916" class="m">16</text><text x="1230" y="916" class="m">8</text>
+  <text x="950" y="940" class="m">INT16</text><text x="1030" y="940" class="m">2</text><text x="1100" y="940" class="m">16</text><text x="1160" y="940" class="m">32</text><text x="1230" y="940" class="m">16</text>
+  <text x="950" y="964" class="m">INT32</text><text x="1030" y="964" class="m">1</text><text x="1100" y="964" class="m">32</text><text x="1160" y="964" class="m">64</text><text x="1230" y="964" class="m">32</text>
+  <text x="950" y="998" class="small">Bit widths in each lane. Lanes never mix; the</text>
+  <text x="950" y="1014" class="small">accumulator is twice as wide so products fit.</text>
+  <text x="950" y="1044" class="small">Smaller modes = more rows per PE per step:</text>
+  <text x="950" y="1060" class="small">INT8 does 4× the work of INT32 per step.</text>
+</svg>
