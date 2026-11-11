@@ -133,14 +133,33 @@ class ProcessingElement:
 
         self._acc_value = Bits(int=0, length=self._config.ACCUMULATION_BITWIDTH)
         self._output_value = Bits(int=0, length=self._config.OUTPUT_BITWIDTH)
-        
+
         # END IMPLEMENTATION
         return None
 
     def _handle_rnd(self, instruction : ProcessingElementInstruction):
         # Divide signed wide lanes by 2**unsigned(value), nearest with ties to even; preserve output.
         # START IMPLEMENTATION
-        # Your Code Here
+        
+        in_width, num_lanes, acc_width = self._lane_widths(instruction)
+        acc_lanes = self._split_lanes(self._acc_value, acc_width)
+
+        shift_amount = instruction.get_value().uint
+        for i in range(num_lanes):
+            if shift_amount == 0:
+                continue
+            v = acc_lanes[i]
+            q = v >> shift_amount
+            r = v - (q << shift_amount)
+            half = 1 << (shift_amount - 1)
+            if r > half:
+                q += 1
+            elif r == half:
+                q += (q & 1)
+            acc_lanes[i] = q
+
+        self._acc_value = self._pack_lanes(acc_lanes, acc_width)
+
         # END IMPLEMENTATION
         return None
 
