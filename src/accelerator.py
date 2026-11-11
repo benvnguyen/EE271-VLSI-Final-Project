@@ -1,3 +1,4 @@
+import copy
 from dataclasses import dataclass
 from bitstring import Bits
 from .processing_element import ProcessingElement, ProcessingElementConfiguration
@@ -80,22 +81,39 @@ class Accelerator:
         pe_instruction  = instruction.get_pe_instruction()
         input_width     = self._controller_config.PE_CONFIG.INPUT_BITWIDTH
 
-        # Memory acts first: a READ's data reaches the PEs in this same step, and
-        # a WRITE stores the outputs the PEs produced on earlier steps (e.g. OUT).
-        self._main_buffer.execute_instruction(mem_instruction)
+        # The instruction runs Count + 1 times; each run moves the memory offsets
+        # by their increments (e.g. MAC over every column: A and B step by 1).
+        repeats  = instruction.get_count().uint + 1
+        mema_inc = instruction.get_mema_inc().uint
+        memb_inc = instruction.get_memb_inc().uint
+        mema_base = mem_instruction.get_mema_offset().uint
+        memb_base = mem_instruction.get_memb_offset().uint
+        # Offsets wrap at their field width, like a hardware adder of that width
+        mema_limit = 1 << len(mem_instruction.get_mema_offset())
+        memb_limit = 1 << len(mem_instruction.get_memb_offset())
 
-        # SIMD: every PE runs the same instruction on different data. The MEM1
-        # word (the vector) is broadcast to all PEs as input A; the MEM0 row (the
-        # matrix) is sliced so PE i gets slice i, counted from the MSB end, which
-        # is the order the compiler packs rows in.
-        vector_word = self._main_buffer.read_mem1_output()
-        matrix_row  = self._main_buffer.read_mem0_output()
-        for pe, matrix_word in zip(self._pe_array, matrix_row.cut(input_width)):
-            pe.input_a(vector_word)
-            pe.input_b(matrix_word)
-            pe.execute_instruction(pe_instruction)
+        for repeat in range(repeats):
+            # Copy so the caller's instruction keeps its original offsets
+            step_mem_instruction = copy.copy(mem_instruction)
+            step_mem_instruction.set_mema_offset((mema_base + repeat * mema_inc) % mema_limit)
+            step_mem_instruction.set_memb_offset((memb_base + repeat * memb_inc) % memb_limit)
 
-        # Rejoin the PE outputs in the same order, ready for the next WRITE
-        self._main_buffer.write_mem2_input(Bits().join([pe.get_output() for pe in self._pe_array]))
+            # Memory acts first: a READ's data reaches the PEs in this same step, and
+            # a WRITE stores the outputs the PEs produced on earlier steps (e.g. OUT).
+            self._main_buffer.execute_instruction(step_mem_instruction)
+
+            # SIMD: every PE runs the same instruction on different data. The MEM1
+            # word (the vector) is broadcast to all PEs as input A; the MEM0 row (the
+            # matrix) is sliced so PE i gets slice i, counted from the MSB end, which
+            # is the order the compiler packs rows in.
+            vector_word = self._main_buffer.read_mem1_output()
+            matrix_row  = self._main_buffer.read_mem0_output()
+            for pe, matrix_word in zip(self._pe_array, matrix_row.cut(input_width)):
+                pe.input_a(vector_word)
+                pe.input_b(matrix_word)
+                pe.execute_instruction(pe_instruction)
+
+            # Rejoin the PE outputs in the same order, ready for the next WRITE
+            self._main_buffer.write_mem2_input(Bits().join([pe.get_output() for pe in self._pe_array]))
         # END IMPLEMENTATION
         return 0
