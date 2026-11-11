@@ -25,6 +25,10 @@ def main():
     errors += test_out_clamp_negative_int32()
     errors += test_out_preserves_accumulation()
     errors += test_only_out_and_clr_change_output()
+    errors += test_rnd_rounds_down_and_ties_int8()
+    errors += test_rnd_zero_shift()
+    errors += test_rnd_max_shift()
+    errors += test_nop_keeps_accumulation()
 
     # Determining the Status of All Tests
     if errors == 0:
@@ -647,6 +651,66 @@ def test_only_out_and_clr_change_output() -> int:
     if errors == 0:
         print("Output Hold Test Passed.")
         return 0
+    return 1
+
+
+def test_rnd_rounds_down_and_ties_int8() -> int:
+    # Provided RND tests only round up or hit ties. Cover a remainder below
+    # half (rounds toward zero), and ties where the floor is odd vs even.
+    #   13/4 =  3.25 ->  3     -13/4 = -3.25 -> -3
+    #   14/4 =  3.5  ->  4 (tie, 3 is odd)   -14/4 = -3.5 -> -4 (tie, -4 is even)
+    test_pe = new_test_pe()
+    test_pe.input_a(pack([13, -13, 14, -14], 8))
+    run(test_pe, ["PASS INT8", "RND INT8 2", "OUT INT8"])
+
+    expected = pack([3, -3, 4, -4], 8)
+    if test_pe.get_output() == expected:
+        print("INT8 RND Round Down and Ties Test Passed.")
+        return 0
+    print(f"INT8 RND Round Down and Ties Test Failed.  Value was {test_pe.get_output()}, expected {expected}")
+    return 1
+
+def test_rnd_zero_shift() -> int:
+    # s = 0 divides by 1: the accumulator must be unchanged
+    test_pe = new_test_pe()
+    test_pe.input_a(pack([5, -5, 3, -3], 8))
+    run(test_pe, ["PASS INT8"])
+    acc_before = test_pe.get_accumulation()
+    run(test_pe, ["RND INT8 0"])
+
+    if test_pe.get_accumulation() == acc_before:
+        print("RND Zero Shift Test Passed.")
+        return 0
+    print(f"RND Zero Shift Test Failed.  Accumulation was {test_pe.get_accumulation()}, expected {acc_before}")
+    return 1
+
+def test_rnd_max_shift() -> int:
+    # s = 31 is wider than a 16-bit INT8 accumulator lane. Small values divided
+    # by 2^31 round to 0 (not -1 for negatives, which a plain shift would give).
+    test_pe = new_test_pe()
+    test_pe.input_a(pack([5, -5, 127, -128], 8))
+    run(test_pe, ["PASS INT8", "RND INT8 31"])
+
+    expected = pack([0, 0, 0, 0], 16)
+    if test_pe.get_accumulation() == expected:
+        print("RND Max Shift Test Passed.")
+        return 0
+    print(f"RND Max Shift Test Failed.  Accumulation was {test_pe.get_accumulation()}, expected {expected}")
+    return 1
+
+def test_nop_keeps_accumulation() -> int:
+    # NOP must leave the accumulator alone (the output side is covered above)
+    test_pe = new_test_pe()
+    test_pe.input_a(pack([5, -5, 3, -3], 8))
+    test_pe.input_b(pack([10, 10, -8, -8], 8))
+    run(test_pe, ["MAC INT8"])
+    acc_before = test_pe.get_accumulation()
+    run(test_pe, ["NOP INT8"])
+
+    if test_pe.get_accumulation() == acc_before:
+        print("NOP Keeps Accumulation Test Passed.")
+        return 0
+    print(f"NOP Keeps Accumulation Test Failed.  Accumulation was {test_pe.get_accumulation()}, expected {acc_before}")
     return 1
 
 
