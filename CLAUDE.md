@@ -7,9 +7,9 @@
 
 ## Testing
 
-- Run the test suite before committing a change to `src/`: `make -k -C test run_tests` (`-k` keeps going past a failing suite so every result shows). The tests import `src/` through the `test/src` symlink, so run them via the Makefile rather than from the repo root
+- Run the test suite before committing a change to `part1/src/`: `make -k -C part1/test run_tests` (`-k` keeps going past a failing suite so every result shows). The tests import `src/` through the `part1/test/src` symlink, so run them via the Makefile rather than from the repo root
 - Not every suite passes yet while the design is in progress -- compare against `main` and do not introduce new failures; report any failures plainly with their output
-- When adding or changing behavior in a model (PE, buffer, accelerator, ...), add or update the matching test in `test/`
+- When adding or changing behavior in a model (PE, buffer, accelerator, ...), add or update the matching test in `part1/test/`
 
 ## Generated outputs
 
