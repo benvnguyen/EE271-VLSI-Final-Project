@@ -265,7 +265,8 @@
   <!-- sext -->
   <rect x="60" y="1280" width="305" height="260" rx="8" class="card"/>
   <text x="76" y="1306" class="mb">sext(raw, w)</text>
-  <text x="76" y="1325" class="muted">Read a lane as a signed number</text>
+  <text x="349" y="1306" class="smallr">read a lane as signed</text>
+  <text x="76" y="1325" class="muted"><tspan font-weight="700" fill="#1f2328">used by</tspan> MAC, PASS, OUT, RND</text>
   <text x="76" y="1352" class="small">lane at the bottom (8'hFB, w = 8)</text>
   <rect x="76" y="1358" width="273" height="24" rx="4" class="given"/><text x="88" y="1375" class="ms">0000 … 0000 1111 1011</text>
   <text x="76" y="1400" class="small">&lt;&lt; (AW − w): sign bit moves to the top</text>
@@ -278,7 +279,8 @@
   <!-- place -->
   <rect x="385" y="1280" width="305" height="260" rx="8" class="card"/>
   <text x="401" y="1306" class="mb">place(word, val, w, i)</text>
-  <text x="401" y="1325" class="muted">Write a value into lane i</text>
+  <text x="674" y="1306" class="smallr">write lane i</text>
+  <text x="401" y="1325" class="muted"><tspan font-weight="700" fill="#1f2328">used by</tspan> MAC, PASS, OUT, RND</text>
   <text x="401" y="1352" class="small">val &amp; mask: keep only the low w bits</text>
   <rect x="401" y="1358" width="273" height="24" rx="4" class="given"/><text x="413" y="1375" class="ms">0x…012F <tspan font-weight="700">→</tspan> 0x2F   (w = 8)</text>
   <text x="401" y="1400" class="small">&lt;&lt; (w × i): slide into lane i (here i = 2)</text>
@@ -297,7 +299,8 @@
   <!-- clamp_to -->
   <rect x="710" y="1280" width="305" height="260" rx="8" class="card"/>
   <text x="726" y="1306" class="mb">clamp_to(v, w)</text>
-  <text x="726" y="1325" class="muted">Cap a total to what w signed bits hold</text>
+  <text x="999" y="1306" class="smallr">cap to w signed bits</text>
+  <text x="726" y="1325" class="muted"><tspan font-weight="700" fill="#1f2328">used by</tspan> OUT</text>
   <line x1="736" y1="1380" x2="990" y2="1380" stroke="#8c959f" stroke-width="2"/>
   <rect x="766" y="1372" width="194" height="16" rx="3" class="l2"/>
   <line x1="766" y1="1366" x2="766" y2="1394" stroke="#1a7f37" stroke-width="2"/>
@@ -313,7 +316,8 @@
   <!-- round_shift -->
   <rect x="1035" y="1280" width="305" height="260" rx="8" class="card"/>
   <text x="1051" y="1306" class="mb">round_shift(v, s)</text>
-  <text x="1051" y="1325" class="muted">Divide by 2^s, round, no divider</text>
+  <text x="1324" y="1306" class="smallr">÷ 2^s, rounded</text>
+  <text x="1051" y="1325" class="muted"><tspan font-weight="700" fill="#1f2328">used by</tspan> RND</text>
   <text x="1051" y="1350" class="ms">q = v &gt;&gt;&gt; s</text><text x="1180" y="1350" class="small">floor of v / 2^s</text>
   <text x="1051" y="1368" class="ms">r = low s bits</text><text x="1180" y="1368" class="small">leftover, always ≥ 0</text>
   <text x="1051" y="1386" class="ms">r &gt; half</text><text x="1180" y="1386" class="small">round up: q + 1</text>
