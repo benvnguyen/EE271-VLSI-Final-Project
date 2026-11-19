@@ -62,6 +62,10 @@ Starter code from the course, unchanged so far. Run everything from inside `part
 | Synthesis | `part2/unoptimized_verilog/synth/` | `make synthesize` (check `compile.log` for errors) |
 | Submission | `part2/` | `make generate_submission` |
 
+### How the processing element works
+
+![How the processing element works: datapath and clocking, lanes per mode, instruction decoding, and the helper functions](part2/docs/diagrams/processing-element.svg)
+
 ## Contributing
 
 Conventions for this repo, including small stacked PRs, no force-pushes and keeping generated files out of git, are in [`CLAUDE.md`](CLAUDE.md).
