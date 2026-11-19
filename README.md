@@ -53,6 +53,8 @@ make -C part1 generate_submission
 
 ## Part 2: Verilog
 
+The assignment spec is in [`part2/docs/project/part2.md`](part2/docs/project/part2.md).
+
 Starter code from the course, unchanged so far. Run everything from inside `part2/`:
 
 | Step | Where | Command |
