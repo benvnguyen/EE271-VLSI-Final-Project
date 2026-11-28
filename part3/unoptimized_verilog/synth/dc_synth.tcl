@@ -42,6 +42,11 @@ analyze -library FreePDK_45nm -format sverilog $file_list
 elaborate ${DESIGN_TARGET} -architecture verilog -library FreePDK_45nm
 link
 
+# The memories are empty placeholders here, so nothing appears to read the
+# output memory. Without this, synthesis removes the PEs that feed it and
+# reports an area and power far below the real design.
+set_dont_touch [get_cells u_buffer/u_output_mem]
+
 
 ##################################
 # Constraints File
