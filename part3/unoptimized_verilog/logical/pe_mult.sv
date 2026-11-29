@@ -2,7 +2,7 @@
 
 // First half of a processing element: the operand pipeline.
 //
-// Produces the MAC product or the PASS value for the active mode exactly four
+// Produces the MAC product or the PASS value for the active mode exactly five
 // cycles after its inputs, one result per cycle. Every mode shares one array
 // of sixteen 9x9 signed multipliers, each multiplying one byte of a by one
 // byte of b. Registers sit at fixed points so no stage holds a whole wide
@@ -10,7 +10,9 @@
 //   S0: operand registers (a, b, decoded mode/op)
 //   S1: the sixteen byte-by-byte products p[i][j] = a_byte_i * b_byte_j
 //   S2: diagonal sums s[d] = sum of p[i][j] with i + j = d
-//   S3: the per-mode result, assembled from the shifted diagonal sums
+//   S3a: per-mode partial assembly (each output a sum of at most 3 terms)
+//   S3b: the final result (INT32 adds its three partial sums; INT8/INT16
+//        results are already complete after S3a)
 //
 // A byte is treated as signed only when it is the top byte of its lane
 // (INT8: every byte; INT16: bytes 1 and 3; INT32: byte 3), and each mode uses
@@ -31,13 +33,13 @@ module pe_mult (
     input  logic [31:0] a,       // vector operand (MEM1 broadcast)
     input  logic [31:0] b,       // matrix operand (this PE's MEM0 slice)
     input  logic [5:0]  dec,     // {MAC INT8, INT16, INT32, PASS INT8, INT16, INT32}
-    output logic [63:0] opnd     // product or PASS value, 4 cycles later
+    output logic [63:0] opnd     // product or PASS value, 5 cycles later
 );
 
     // ---------------------------------------------------------------- S0
-    logic        v0, v1, v2;
+    logic        v0, v1, v2, v3;
     logic [31:0] ra, rb;
-    logic [5:0]  dec0, dec1, dec2;
+    logic [5:0]  dec0, dec1, dec2, dec3;
 
     logic [31:0] b_in;
     always_comb begin
@@ -52,10 +54,12 @@ module pe_mult (
             v0 <= 1'b0;
             v1 <= 1'b0;
             v2 <= 1'b0;
+            v3 <= 1'b0;
         end else begin
             v0 <= |dec;
             v1 <= v0;
             v2 <= v1;
+            v3 <= v2;
         end
     end
 
@@ -134,7 +138,10 @@ module pe_mult (
         end
     end
 
-    // ---------------------------------------------------------------- S3
+    // ---------------------------------------------------------------- S3a
+    // INT8 and INT16 finish here. INT32 = u0 + u1<<24 + s6<<48, where
+    // u0 = s0 + s1<<8 + s2<<16 and u1 = s3 + s4<<8 + s5<<16 (both fit in 40
+    // signed bits); S3b does that last 3-term add.
     logic r8, r16;
     assign r8  = dec2[5] | dec2[2];
     assign r16 = dec2[4] | dec2[1];
@@ -148,21 +155,44 @@ module pe_mult (
         end
     end
 
-    logic [63:0] res_d, res_q;
+    logic [63:0] x_d, x_q;      // INT8/INT16 result, or INT32's u0
+    logic [39:0] y_d, y_q;      // INT32's u1
+    logic [19:0] z_d, z_q;      // INT32's s6
     always_comb begin
+        y_d = '0;
+        z_d = '0;
         if (r8) begin
-            res_d = {s_q[6][15:0], s_q[4][15:0], s_q[2][15:0], s_q[0][15:0]};
+            x_d = {s_q[6][15:0], s_q[4][15:0], s_q[2][15:0], s_q[0][15:0]};
         end else if (r16) begin
-            res_d[31:0]  = sx32[0] + (sx32[1] << 8) + (sx32[2] << 16);
-            res_d[63:32] = sx32[4] + (sx32[5] << 8) + (sx32[6] << 16);
+            x_d[31:0]  = sx32[0] + (sx32[1] << 8) + (sx32[2] << 16);
+            x_d[63:32] = sx32[4] + (sx32[5] << 8) + (sx32[6] << 16);
         end else begin
-            res_d = sx64[0] + (sx64[1] << 8)  + (sx64[2] << 16) + (sx64[3] << 24)
-                  + (sx64[4] << 32) + (sx64[5] << 40) + (sx64[6] << 48);
+            x_d = sx64[0] + (sx64[1] << 8) + (sx64[2] << 16);
+            y_d = sx64[3][39:0] + (sx64[4][39:0] << 8) + (sx64[5][39:0] << 16);
+            z_d = s_q[6];
         end
     end
 
     always_ff @(posedge clk) begin
-        if (v2) res_q <= res_d;
+        if (v2) begin
+            x_q  <= x_d;
+            y_q  <= y_d;
+            z_q  <= z_d;
+            dec3 <= dec2;
+        end
+    end
+
+    // ---------------------------------------------------------------- S3b
+    logic        r32;
+    logic [63:0] res_d, res_q;
+    assign r32 = dec3[3] | dec3[0];
+    always_comb begin
+        if (r32) res_d = x_q + ({{24{y_q[39]}}, y_q} << 24) + ({{44{z_q[19]}}, z_q} << 48);
+        else     res_d = x_q;
+    end
+
+    always_ff @(posedge clk) begin
+        if (v3) res_q <= res_d;
     end
 
     assign opnd = res_q;

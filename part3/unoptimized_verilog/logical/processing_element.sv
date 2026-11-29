@@ -24,14 +24,14 @@ module processing_element(
     // START IMPLEMENTATION
 
     // Pipelined PE:
-    //   stage A (4 cycles, pe_mult): multiply, or prepare the PASS value,
+    //   stage A (5 cycles, pe_mult): multiply, or prepare the PASS value,
     //            on a shared array of byte multipliers with registers at
     //            fixed points (see pe_mult.sv).
     //   stage B (next cycle): apply the instruction to the accumulator or
     //            output register
-    // Instructions still take effect one per cycle and in order, four
+    // Instructions still take effect one per cycle and in order, five
     // cycles after the PE receives them; the controller delays WRITE to match
-    // (PE_LAT = 4 there).
+    // (PE_LAT = 5 there).
     //
     // Only the active mode/operation's logic is fed real values (the rest see
     // zeros and stop switching). Assumes the default widths (32-bit inputs,
@@ -43,7 +43,7 @@ module processing_element(
     wire [31:0] b = matrix_input;
 
     // =========================================================================
-    // Stage A (4 cycles): multiply or prepare the PASS value, in pe_mult
+    // Stage A (5 cycles): multiply or prepare the PASS value, in pe_mult
     // =========================================================================
     logic [63:0] opnd_q;
     pe_mult u_mult (
@@ -55,22 +55,24 @@ module processing_element(
         .opnd(opnd_q)
     );
 
-    // Instruction pipeline, four cycles to match pe_mult (enables let clock
+    // Instruction pipeline, five cycles to match pe_mult (enables let clock
     // gating idle it)
-    logic        exec1_q, exec2_q, exec3_q, exec_q;
-    pe_inst_t    inst1_q, inst2_q, inst3_q, inst_q;
+    logic        exec1_q, exec2_q, exec3_q, exec4_q, exec_q;
+    pe_inst_t    inst1_q, inst2_q, inst3_q, inst4_q, inst_q;
 
     always_ff @(posedge clk, negedge rst_n) begin
         if (rst_n == '0) begin
             exec1_q <= 1'b0;
             exec2_q <= 1'b0;
             exec3_q <= 1'b0;
+            exec4_q <= 1'b0;
             exec_q  <= 1'b0;
         end else begin
             exec1_q <= pe_inst_valid;
             exec2_q <= exec1_q;
             exec3_q <= exec2_q;
-            exec_q  <= exec3_q;
+            exec4_q <= exec3_q;
+            exec_q  <= exec4_q;
         end
     end
 
@@ -90,8 +92,13 @@ module processing_element(
     end
 
     always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == '0)  inst4_q <= '0;
+        else if (exec3_q) inst4_q <= inst3_q;
+    end
+
+    always_ff @(posedge clk, negedge rst_n) begin
         if (rst_n == '0)  inst_q <= '0;
-        else if (exec3_q) inst_q <= inst3_q;
+        else if (exec4_q) inst_q <= inst4_q;
     end
 
     // =========================================================================
