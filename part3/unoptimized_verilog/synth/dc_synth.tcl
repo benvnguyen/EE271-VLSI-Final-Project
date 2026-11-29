@@ -35,6 +35,7 @@ set file_list [list \
     ../logical/controller.sv \
     ../logical/instruction_memory.sv \
     ../logical/processing_element.sv \
+    ../logical/pe_mult.sv \
     ../logical/top.sv \
     ./macros/array.sv \
 ]
@@ -75,13 +76,18 @@ set_dont_touch_network $RST
 # branch (Run A: PE registers grew 5.7x). RETIME=0 keeps exactly the flops in
 # the RTL, for designs that are already pipelined by hand.
 #
-# RETIME=2 retimes only the PE's multiplier pipeline registers (mpipe*_q):
-# every other flop is marked dont_retime, so DC can split the multiplier
-# across stages without touching the accumulator, output, instruction or
-# controller registers.
+# RETIME=2 runs pipeline retiming only on pe_mult, the PEs' feed-forward
+# multiplier pipeline. DC aborts pipeline retiming on any design containing a
+# feedback loop (the accumulator), so it must be scoped to that module; pe_mult
+# is kept as its own block so the scope survives ungrouping. Every flop except
+# pe_mult's two middle registers (mpipe*) is dont_retime, so the multiplier is
+# split across cycles without touching the accumulator, output, instruction
+# or controller registers.
 if {![info exists RETIME]} { set RETIME 1 }
 if {$RETIME == 2} {
-    set_optimize_registers true -design ${DESIGN_TARGET}
+    set_optimize_registers false -design ${DESIGN_TARGET}
+    set_optimize_registers true -design pe_mult
+    set_ungroup [get_designs pe_mult] false
     set_dont_retime [get_cells -hierarchical -filter "is_sequential==true"] true
     set_dont_retime [get_cells -hierarchical -filter "is_sequential==true && full_name=~*mpipe*"] false
     set RETIME_FLAG "-retime"

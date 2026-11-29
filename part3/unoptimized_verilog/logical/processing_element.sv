@@ -23,18 +23,15 @@ module processing_element(
 
     // START IMPLEMENTATION
 
-    // Three-stage PE, so the clock can be about twice as fast:
-    //   stage A  (the cycle pe_inst_valid is 1): multiply, or prepare the PASS
-    //            value; the result goes into a two-register pipeline
-    //   stage A2 (next cycle): the multiply keeps going. The two pipeline
-    //            registers (mpipe1_q, mpipe2_q) have no reset or enable so
-    //            synthesis retiming can slide them back into the multiplier
-    //            and split it evenly; every other register is kept in place
-    //            (dc_synth.tcl, RETIME=2).
-    //   stage B  (the cycle after): apply the instruction to the accumulator
-    //            or output register
-    // Instructions still take effect one per cycle and in order, two cycles
-    // later; the controller delays WRITE to match (PE_LAT = 2 there).
+    // Pipelined PE:
+    //   stage A (3 cycles, pe_mult): multiply, or prepare the PASS value. It
+    //            is a separate feed-forward module so synthesis can retime
+    //            the multiplier across those cycles (see pe_mult.sv).
+    //   stage B (next cycle): apply the instruction to the accumulator or
+    //            output register
+    // Instructions still take effect one per cycle and in order, three
+    // cycles after the PE receives them; the controller delays WRITE to match
+    // (PE_LAT = 3 there).
     //
     // Only the active mode/operation's logic is fed real values (the rest see
     // zeros and stop switching). Assumes the default widths (32-bit inputs,
@@ -46,68 +43,31 @@ module processing_element(
     wire [31:0] b = matrix_input;
 
     // =========================================================================
-    // Stage A
+    // Stage A (3 cycles): multiply or prepare the PASS value, in pe_mult
     // =========================================================================
-    // Stage-A enables arrive already decoded and registered (controller).
-    logic mac8, mac16, mac32, pass8, pass16, pass32;
-    assign {mac8, mac16, mac32, pass8, pass16, pass32} = pe_dec;
+    logic [63:0] opnd_q;
+    pe_mult u_mult (
+        .clk (clk),
+        .a   (a),
+        .b   (b),
+        .dec (pe_dec),
+        .opnd(opnd_q)
+    );
 
-    // One multiplier set per mode at true width, operands zeroed when idle.
-    logic [31:0] a8, b8, a16, b16, a32, b32;
-    assign a8  = mac8  ? a : '0;
-    assign b8  = mac8  ? b : '0;
-    assign a16 = mac16 ? a : '0;
-    assign b16 = mac16 ? b : '0;
-    assign a32 = mac32 ? a : '0;
-    assign b32 = mac32 ? b : '0;
-
-    // Each product lane is exactly as wide as its accumulator lane.
-    logic [63:0] prod8, prod16, prod32;
-    always_comb begin
-        for (int i = 0; i < 4; i++) begin
-            prod8[16*i +: 16] = $signed(a8[8*i +: 8]) * $signed(b8[8*i +: 8]);
-        end
-        for (int i = 0; i < 2; i++) begin
-            prod16[32*i +: 32] = $signed(a16[16*i +: 16]) * $signed(b16[16*i +: 16]);
-        end
-        prod32 = $signed(a32) * $signed(b32);
-    end
-
-    // PASS: each input lane of a (the vector), sign-extended to its acc lane
-    logic [63:0] pass_val;
-    always_comb begin
-        if (pass8)       pass_val = {{8{a[31]}}, a[31:24], {8{a[23]}}, a[23:16],
-                                     {8{a[15]}}, a[15:8],  {8{a[7]}},  a[7:0]};
-        else if (pass16) pass_val = {{16{a[31]}}, a[31:16], {16{a[15]}}, a[15:0]};
-        else if (pass32) pass_val = {{32{a[31]}}, a};
-        else             pass_val = '0;
-    end
-
-    // Inactive modes' products are exactly zero (zeroed operands), so an OR
-    // picks the live one with less delay than a multiplexer.
-    logic [63:0] opnd_d;
-    assign opnd_d = pass_val | prod8 | prod16 | prod32;
-
-    // Operand pipeline (retimable: no reset, no enable; the value is only
-    // used when the matching instruction reaches stage B).
-    logic [63:0] mpipe1_q, mpipe2_q, opnd_q;
-    always_ff @(posedge clk) begin
-        mpipe1_q <= opnd_d;
-        mpipe2_q <= mpipe1_q;
-    end
-    assign opnd_q = mpipe2_q;
-
-    // Instruction pipeline, kept in place (enables let clock gating idle it)
-    logic        exec1_q, exec_q;
-    pe_inst_t    inst1_q, inst_q;
+    // Instruction pipeline, three cycles to match pe_mult, kept in place
+    // (enables let clock gating idle it)
+    logic        exec1_q, exec2_q, exec_q;
+    pe_inst_t    inst1_q, inst2_q, inst_q;
 
     always_ff @(posedge clk, negedge rst_n) begin
         if (rst_n == '0) begin
             exec1_q <= 1'b0;
+            exec2_q <= 1'b0;
             exec_q  <= 1'b0;
         end else begin
             exec1_q <= pe_inst_valid;
-            exec_q  <= exec1_q;
+            exec2_q <= exec1_q;
+            exec_q  <= exec2_q;
         end
     end
 
@@ -117,8 +77,13 @@ module processing_element(
     end
 
     always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == '0)  inst2_q <= '0;
+        else if (exec1_q) inst2_q <= inst1_q;
+    end
+
+    always_ff @(posedge clk, negedge rst_n) begin
         if (rst_n == '0)  inst_q <= '0;
-        else if (exec1_q) inst_q <= inst1_q;
+        else if (exec2_q) inst_q <= inst2_q;
     end
 
     // =========================================================================
