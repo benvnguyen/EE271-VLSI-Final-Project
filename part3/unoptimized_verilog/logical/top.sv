@@ -31,6 +31,7 @@ module top(
     // so those names must stay as they are.
     pe_inst_t  pe_inst;
     wire       pe_inst_valid;
+    wire [5:0] pe_dec;
     buf_inst_t buf_inst;
     wire       buf_inst_valid;
 
@@ -46,6 +47,7 @@ module top(
         .inst_exec_begins(inst_exec_begins),
         .pe_inst(pe_inst),
         .pe_inst_valid(pe_inst_valid),
+        .pe_dec(pe_dec),
         .buf_inst(buf_inst),
         .buf_inst_valid(buf_inst_valid)
     );
@@ -73,6 +75,7 @@ module top(
                 .rst_n(rst_n),
                 .pe_inst(pe_inst),
                 .pe_inst_valid(pe_inst_valid),
+                .pe_dec(pe_dec),
                 .vector_input(vector_data),
                 .matrix_input(matrix_data[`MEM0_BITWIDTH - 1 - i*`PE_INPUT_BITWIDTH -: `PE_INPUT_BITWIDTH]),
                 .vector_output(output_data[`MEM2_BITWIDTH - 1 - i*`PE_OUTPUT_BITWIDTH -: `PE_OUTPUT_BITWIDTH])

@@ -14,6 +14,7 @@ module controller(
     // Output Instructions to PEs/Buffer
     output pe_inst_t     pe_inst,
     output logic         pe_inst_valid,
+    output logic [5:0]   pe_dec,      // stage-A enables, decoded once here
     output buf_inst_t    buf_inst,
     output logic         buf_inst_valid
 
@@ -59,6 +60,7 @@ module controller(
     // Stage 2: the run the PEs take this cycle
     logic      s2_valid, s2_is_write;
     pe_inst_t  s2_pe_inst;
+    logic [5:0] s2_pe_dec;
     buf_inst_t s2_write_inst;
 
     // The runs inside the PE pipeline (index PE_LAT-1 = result visible next)
@@ -73,6 +75,24 @@ module controller(
     assign is_write  = (inst_q.buf_instruction.opcode == `BUF_WRITE);
     assign last_run  = (runs_done_q == inst_q.count);
     assign can_issue = (state == EXECUTING) && !wr_valid;
+
+    // The PEs' first stage only needs to know "MAC or PASS, and which mode".
+    // Decoding that here once and registering it means each PE gets ready
+    // enables straight from a flop, instead of every PE decoding the
+    // instruction in front of its multiplier (0.5 ns of Run E/F's worst
+    // path). Bit order: {MAC INT8, MAC INT16, MAC INT32,
+    //                    PASS INT8, PASS INT16, PASS INT32}.
+    logic       dec_mac, dec_pass, dec_m8, dec_m16, dec_m32;
+    logic [5:0] dec_next;
+    assign dec_mac  = (inst_q.pe_instruction.opcode == `PE_MAC_OPCODE)
+                   && (inst_q.pe_instruction.value  == `PE_MAC_VALUE);
+    assign dec_pass = (inst_q.pe_instruction.opcode == `PE_MAC_OPCODE)
+                   && (inst_q.pe_instruction.value  == `PE_PASS_VALUE);
+    assign dec_m8   = (inst_q.pe_instruction.mode == `MODE_INT8);
+    assign dec_m16  = (inst_q.pe_instruction.mode == `MODE_INT16);
+    assign dec_m32  = !dec_m8 && !dec_m16;    // unused encoding 2'd3 acts as INT32
+    assign dec_next = {dec_mac  && dec_m8, dec_mac  && dec_m16, dec_mac  && dec_m32,
+                       dec_pass && dec_m8, dec_pass && dec_m16, dec_pass && dec_m32};
 
     // The run being issued, with this run's offsets
     buf_inst_t run_inst;
@@ -123,6 +143,7 @@ module controller(
             s2_valid      <= 1'b0;
             s2_is_write   <= 1'b0;
             s2_pe_inst    <= '0;
+            s2_pe_dec     <= '0;
             s2_write_inst <= '0;
             pe_valid      <= '0;
             pe_is_write   <= '0;
@@ -133,6 +154,7 @@ module controller(
             s2_valid         <= can_issue;
             s2_is_write      <= is_write;
             s2_pe_inst       <= inst_q.pe_instruction;
+            s2_pe_dec        <= can_issue ? dec_next : '0;
             s2_write_inst    <= run_inst;
             pe_valid[0]      <= s2_valid;
             pe_is_write[0]   <= s2_is_write;
@@ -149,6 +171,7 @@ module controller(
 
     assign pe_inst       = s2_pe_inst;
     assign pe_inst_valid = s2_valid;
+    assign pe_dec        = s2_pe_dec;
 
     always_comb begin
         if (wr_valid) begin
