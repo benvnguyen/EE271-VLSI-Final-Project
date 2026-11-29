@@ -24,43 +24,61 @@ module controller(
 
     // START IMPLEMENTATION
 
-    // Each instruction runs Count + 1 times. One run takes two cycles, in the
-    // same order as the Python reference:
-    //   READ or NOP: BUFFER, then COMPUTE  (the PEs use the data just read)
-    //   WRITE:       COMPUTE, then BUFFER  (the buffer stores the new output)
-    // After the last run, the memory offsets have stepped by MemA/MemB Inc
-    // once per run, and the controller returns to IDLE to fetch the next
-    // instruction.
+    // Each instruction runs Count + 1 times, and a new run starts every cycle.
+    // Every run keeps the Python reference order (READ, then the PEs, then
+    // WRITE) by spreading it over a short pipeline:
+    //   stage 1 (issue): send the run's READ (or NOP) to the buffer
+    //   stage 2:         the PEs execute the run, using the data that READ
+    //                    returned one cycle later
+    //   stage 3:         only for WRITE runs, store the PE outputs in MEM2
+    // While run k computes in stage 2, run k+1 is already reading, so a MAC
+    // over N columns takes about N cycles instead of 2N.
     //
-    // While executing, every cycle raises pe_inst_valid or buf_inst_valid.
-    // The testbench ends the simulation on the first cycle where both are
-    // low after the last instruction starts, so a gap would end it early.
-    typedef enum logic [1:0] {
-        PHASE_BUFFER_BEFORE,
-        PHASE_COMPUTE,
-        PHASE_BUFFER_AFTER
-    } phase_t;
-
-    phase_t                                     phase;
+    // The buffer has one instruction port, so a stage-3 WRITE takes it and
+    // stage 1 waits that cycle (once per row group). The next instruction is
+    // fetched on the last run's cycle, so there is no idle cycle between
+    // instructions.
+    //
+    // The testbench ends the run one cycle after the last instruction starts
+    // and both valid outputs go low, so a cycle with nothing valid would end
+    // it early. Stage 1 therefore always raises buf_inst_valid when it issues
+    // (a WRITE run's stage-1 slot is sent as a buffer NOP), and stages 2 and 3
+    // keep a valid high until the pipeline has drained.
     instruction_t                               inst_q;
     logic [`CONTROLLER_COUNT_BITWIDTH-1:0]      runs_done_q;
     logic [`BUF_MEMA_OFFSET_BITWIDTH-1:0]       mema_offset_q;
     logic [`BUF_MEMB_OFFSET_BITWIDTH-1:0]       memb_offset_q;
 
-    logic is_write, last_phase_of_run, last_run;
-    assign is_write          = (inst_q.buf_instruction.opcode == `BUF_WRITE);
-    assign last_phase_of_run = is_write ? (phase == PHASE_BUFFER_AFTER) : (phase == PHASE_COMPUTE);
-    assign last_run          = (runs_done_q == inst_q.count);
+    // Stage 2: the run the PEs execute this cycle
+    logic      s2_valid, s2_is_write;
+    pe_inst_t  s2_pe_inst;
+    buf_inst_t s2_write_inst;
 
-    // The instruction memory moves to the next instruction on the clock edge
-    // where this is 1, so it is raised only on the cycle the current one is
+    // Stage 3: a WRITE waiting for the buffer port
+    logic      s3_valid;
+    buf_inst_t s3_write_inst;
+
+    logic is_write, last_run, can_issue;
+    assign is_write  = (inst_q.buf_instruction.opcode == `BUF_WRITE);
+    assign last_run  = (runs_done_q == inst_q.count);
+    assign can_issue = (state == EXECUTING) && !s3_valid;
+
+    // The run being issued, with this run's offsets
+    buf_inst_t run_inst;
+    assign run_inst.opcode      = inst_q.buf_instruction.opcode;
+    assign run_inst.mode        = inst_q.buf_instruction.mode;
+    assign run_inst.mema_offset = mema_offset_q;
+    assign run_inst.memb_offset = memb_offset_q;
+
+    // The instruction memory steps to the next instruction on the edge where
+    // this is 1, so it is raised exactly on the cycle that instruction is
     // copied into inst_q.
-    assign inst_exec_begins = (state == IDLE) && inst_valid;
+    assign inst_exec_begins = ((state == IDLE) && inst_valid)
+                            || (can_issue && last_run && inst_valid);
 
     always_ff @(posedge clk, negedge rst_n) begin
         if (rst_n == '0) begin
             state         <= IDLE;
-            phase         <= PHASE_BUFFER_BEFORE;
             inst_q        <= '0;
             runs_done_q   <= '0;
             mema_offset_q <= '0;
@@ -72,32 +90,54 @@ module controller(
                 runs_done_q   <= '0;
                 mema_offset_q <= inst.buf_instruction.mema_offset;
                 memb_offset_q <= inst.buf_instruction.memb_offset;
-                phase         <= (inst.buf_instruction.opcode == `BUF_WRITE) ? PHASE_COMPUTE : PHASE_BUFFER_BEFORE;
             end
-        end else begin
-            if (!last_phase_of_run) begin
-                phase <= (phase == PHASE_BUFFER_BEFORE) ? PHASE_COMPUTE : PHASE_BUFFER_AFTER;
-            end else if (last_run) begin
-                state <= IDLE;
-            end else begin
+        end else if (can_issue) begin
+            if (!last_run) begin
                 runs_done_q   <= runs_done_q + 1'b1;
                 mema_offset_q <= mema_offset_q + inst_q.mema_inc;
                 memb_offset_q <= memb_offset_q + inst_q.memb_inc;
-                phase         <= is_write ? PHASE_COMPUTE : PHASE_BUFFER_BEFORE;
+            end else if (inst_valid) begin
+                inst_q        <= inst;
+                runs_done_q   <= '0;
+                mema_offset_q <= inst.buf_instruction.mema_offset;
+                memb_offset_q <= inst.buf_instruction.memb_offset;
+            end else begin
+                state         <= IDLE;
             end
         end
     end
 
-    // The PEs and buffer see the held instruction, with the offsets for the
-    // current run.
-    assign pe_inst                = inst_q.pe_instruction;
-    assign pe_inst_valid          = (state == EXECUTING) && (phase == PHASE_COMPUTE);
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == '0) begin
+            s2_valid      <= 1'b0;
+            s2_is_write   <= 1'b0;
+            s2_pe_inst    <= '0;
+            s2_write_inst <= '0;
+            s3_valid      <= 1'b0;
+            s3_write_inst <= '0;
+        end else begin
+            s2_valid      <= can_issue;
+            s2_is_write   <= is_write;
+            s2_pe_inst    <= inst_q.pe_instruction;
+            s2_write_inst <= run_inst;
+            s3_valid      <= s2_valid && s2_is_write;
+            s3_write_inst <= s2_write_inst;
+        end
+    end
 
-    assign buf_inst.opcode        = inst_q.buf_instruction.opcode;
-    assign buf_inst.mode          = inst_q.buf_instruction.mode;
-    assign buf_inst.mema_offset   = mema_offset_q;
-    assign buf_inst.memb_offset   = memb_offset_q;
-    assign buf_inst_valid         = (state == EXECUTING) && (phase != PHASE_COMPUTE);
+    assign pe_inst       = s2_pe_inst;
+    assign pe_inst_valid = s2_valid;
+
+    always_comb begin
+        if (s3_valid) begin
+            buf_inst       = s3_write_inst;
+            buf_inst_valid = 1'b1;
+        end else begin
+            buf_inst       = run_inst;
+            if (is_write) buf_inst.opcode = `BUF_NOP;
+            buf_inst_valid = can_issue;
+        end
+    end
 
     // END IMPLEMENTATION
 
