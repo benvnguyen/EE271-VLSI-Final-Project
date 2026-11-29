@@ -1,6 +1,9 @@
 
+# Number of PEs (must match the equivalence tests)
+PE_COUNT ?= 16
+
 # Tools
-VG=ivd-gv
+VG=ivd-gv --pe_count $(PE_COUNT)
 
 # Parameters to Run Synthesis With
 CLK_PERIOD=2.000;   # Target Clock Period (ns)
