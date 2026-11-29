@@ -28,13 +28,14 @@ module controller(
     // Every run keeps the Python reference order (READ, then the PEs, then
     // WRITE) by spreading it over a short pipeline:
     //   stage 1 (issue): send the run's READ (or NOP) to the buffer
-    //   stage 2:         the PEs execute the run, using the data that READ
-    //                    returned one cycle later
-    //   stage 3:         only for WRITE runs, store the PE outputs in MEM2
-    // While run k computes in stage 2, run k+1 is already reading, so a MAC
-    // over N columns takes about N cycles instead of 2N.
+    //   stage 2:         the PEs take the run, using the data that READ
+    //                    returned one cycle later (PE stage A)
+    //   stage 3:         the PEs apply it to their registers (PE stage B)
+    //   stage 4:         only for WRITE runs, store the PE outputs in MEM2
+    // While run k is in stage 2, run k+1 is already reading, so a MAC over N
+    // columns takes about N cycles instead of 2N.
     //
-    // The buffer has one instruction port, so a stage-3 WRITE takes it and
+    // The buffer has one instruction port, so a stage-4 WRITE takes it and
     // stage 1 waits that cycle (once per row group). The next instruction is
     // fetched on the last run's cycle, so there is no idle cycle between
     // instructions.
@@ -42,26 +43,30 @@ module controller(
     // The testbench ends the run one cycle after the last instruction starts
     // and both valid outputs go low, so a cycle with nothing valid would end
     // it early. Stage 1 therefore always raises buf_inst_valid when it issues
-    // (a WRITE run's stage-1 slot is sent as a buffer NOP), and stages 2 and 3
-    // keep a valid high until the pipeline has drained.
+    // (a WRITE run's stage-1 slot is sent as a buffer NOP), and stages 2-4
+    // keep a valid high (stage 3 with a buffer NOP) until the pipeline drains.
     instruction_t                               inst_q;
     logic [`CONTROLLER_COUNT_BITWIDTH-1:0]      runs_done_q;
     logic [`BUF_MEMA_OFFSET_BITWIDTH-1:0]       mema_offset_q;
     logic [`BUF_MEMB_OFFSET_BITWIDTH-1:0]       memb_offset_q;
 
-    // Stage 2: the run the PEs execute this cycle
+    // Stage 2: the run the PEs take this cycle
     logic      s2_valid, s2_is_write;
     pe_inst_t  s2_pe_inst;
     buf_inst_t s2_write_inst;
 
-    // Stage 3: a WRITE waiting for the buffer port
-    logic      s3_valid;
+    // Stage 3: the run the PEs apply this cycle
+    logic      s3_valid, s3_is_write;
     buf_inst_t s3_write_inst;
+
+    // Stage 4: a WRITE waiting for the buffer port
+    logic      s4_valid;
+    buf_inst_t s4_write_inst;
 
     logic is_write, last_run, can_issue;
     assign is_write  = (inst_q.buf_instruction.opcode == `BUF_WRITE);
     assign last_run  = (runs_done_q == inst_q.count);
-    assign can_issue = (state == EXECUTING) && !s3_valid;
+    assign can_issue = (state == EXECUTING) && !s4_valid;
 
     // The run being issued, with this run's offsets
     buf_inst_t run_inst;
@@ -114,14 +119,20 @@ module controller(
             s2_pe_inst    <= '0;
             s2_write_inst <= '0;
             s3_valid      <= 1'b0;
+            s3_is_write   <= 1'b0;
             s3_write_inst <= '0;
+            s4_valid      <= 1'b0;
+            s4_write_inst <= '0;
         end else begin
             s2_valid      <= can_issue;
             s2_is_write   <= is_write;
             s2_pe_inst    <= inst_q.pe_instruction;
             s2_write_inst <= run_inst;
-            s3_valid      <= s2_valid && s2_is_write;
+            s3_valid      <= s2_valid;
+            s3_is_write   <= s2_is_write;
             s3_write_inst <= s2_write_inst;
+            s4_valid      <= s3_valid && s3_is_write;
+            s4_write_inst <= s3_write_inst;
         end
     end
 
@@ -129,13 +140,13 @@ module controller(
     assign pe_inst_valid = s2_valid;
 
     always_comb begin
-        if (s3_valid) begin
-            buf_inst       = s3_write_inst;
+        if (s4_valid) begin
+            buf_inst       = s4_write_inst;
             buf_inst_valid = 1'b1;
         end else begin
             buf_inst       = run_inst;
-            if (is_write) buf_inst.opcode = `BUF_NOP;
-            buf_inst_valid = can_issue;
+            if (is_write || !can_issue) buf_inst.opcode = `BUF_NOP;
+            buf_inst_valid = can_issue || s3_valid;
         end
     end
 

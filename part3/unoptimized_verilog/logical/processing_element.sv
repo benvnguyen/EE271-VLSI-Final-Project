@@ -22,91 +22,124 @@ module processing_element(
 
     // START IMPLEMENTATION
 
-    // Each mode keeps its own multiply-add, written as one `acc + a*b`
-    // expression per lane at its true width, so synthesis can build each as a
-    // single fused tree (fast, so it meets timing without retiming adding
-    // registers). Only the active mode's logic is fed real values; the others
-    // see zeros and stop switching, which is where most datapath power went.
+    // Two-stage PE, so the clock can be about twice as fast:
+    //   stage A (the cycle pe_inst_valid is 1): multiply, or prepare the PASS
+    //            value, and register it with the instruction
+    //   stage B (the next cycle): apply the instruction to the accumulator or
+    //            output register
+    // Instructions still take effect one per cycle and in order, just one
+    // cycle later; the controller delays WRITE by that cycle to match.
     //
-    // Assumes the default widths (32-bit inputs, 64-bit accumulator, 32-bit
-    // output); Part 3 only changes the PE count. Lane i is the i-th lowest
-    // slice: INT8 = 4 lanes (8-bit in, 16-bit acc), INT16 = 2 (16 / 32),
-    // INT32 = 1 (32 / 64).
+    // Only the active mode/operation's logic is fed real values (the rest see
+    // zeros and stop switching). Assumes the default widths (32-bit inputs,
+    // 64-bit accumulator, 32-bit output); Part 3 only changes the PE count.
+    // Lane i is the i-th lowest slice: INT8 = 4 lanes (8-bit in, 16-bit acc),
+    // INT16 = 2 (16 / 32), INT32 = 1 (32 / 64).
 
-    // -------------------------------------------------------------------------
-    // Decode (only one is true for a valid instruction)
-    // -------------------------------------------------------------------------
-    logic is_rnd, is_mac, is_pass, is_out, is_clr;
-    assign is_rnd  = (pe_inst.opcode == `PE_RND_OPCODE);
-    assign is_mac  = (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_MAC_VALUE);
-    assign is_pass = (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_PASS_VALUE);
-    assign is_out  = (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_OUT_VALUE);
-    assign is_clr  = (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_CLR_VALUE);
+    wire [31:0] a = vector_input;
+    wire [31:0] b = matrix_input;
 
-    // The unused mode encoding (2'd3) behaves as INT32.
-    logic m8, m16, m32;
-    assign m8  = (pe_inst.mode == `MODE_INT8);
-    assign m16 = (pe_inst.mode == `MODE_INT16);
-    assign m32 = !m8 && !m16;
+    // =========================================================================
+    // Stage A
+    // =========================================================================
+    logic a_mac, a_pass, a_m8, a_m16, a_m32;
+    assign a_mac  = (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_MAC_VALUE);
+    assign a_pass = (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_PASS_VALUE);
+    assign a_m8   = (pe_inst.mode == `MODE_INT8);
+    assign a_m16  = (pe_inst.mode == `MODE_INT16);
+    assign a_m32  = !a_m8 && !a_m16;            // unused encoding 2'd3 acts as INT32
+
+    // One multiplier set per mode at true width, operands zeroed when idle.
+    logic [31:0] a8, b8, a16, b16, a32, b32;
+    assign a8  = (a_mac && a_m8)  ? a : '0;
+    assign b8  = (a_mac && a_m8)  ? b : '0;
+    assign a16 = (a_mac && a_m16) ? a : '0;
+    assign b16 = (a_mac && a_m16) ? b : '0;
+    assign a32 = (a_mac && a_m32) ? a : '0;
+    assign b32 = (a_mac && a_m32) ? b : '0;
+
+    // Each product lane is exactly as wide as its accumulator lane.
+    logic [63:0] prod8, prod16, prod32;
+    always_comb begin
+        for (int i = 0; i < 4; i++) begin
+            prod8[16*i +: 16] = $signed(a8[8*i +: 8]) * $signed(b8[8*i +: 8]);
+        end
+        for (int i = 0; i < 2; i++) begin
+            prod16[32*i +: 32] = $signed(a16[16*i +: 16]) * $signed(b16[16*i +: 16]);
+        end
+        prod32 = $signed(a32) * $signed(b32);
+    end
+
+    // PASS: each input lane of a (the vector), sign-extended to its acc lane
+    logic [63:0] pass_val;
+    always_comb begin
+        if (a_m8)       pass_val = {{8{a[31]}}, a[31:24], {8{a[23]}}, a[23:16],
+                                    {8{a[15]}}, a[15:8],  {8{a[7]}},  a[7:0]};
+        else if (a_m16) pass_val = {{16{a[31]}}, a[31:16], {16{a[15]}}, a[15:0]};
+        else            pass_val = {{32{a[31]}}, a};
+    end
+
+    logic [63:0] opnd_d;
+    assign opnd_d = a_pass ? pass_val : (a_m8 ? prod8 : (a_m16 ? prod16 : prod32));
+
+    // Stage A -> B registers. The operand only loads for MAC/PASS, so clock
+    // gating can leave it off for every other instruction.
+    logic        exec_q;
+    pe_inst_t    inst_q;
+    logic [63:0] opnd_q;
+
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == '0) exec_q <= 1'b0;
+        else             exec_q <= pe_inst_valid;
+    end
+
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == '0)        inst_q <= '0;
+        else if (pe_inst_valid) inst_q <= pe_inst;
+    end
+
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == '0)                              opnd_q <= '0;
+        else if (pe_inst_valid && (a_mac || a_pass))  opnd_q <= opnd_d;
+    end
+
+    // =========================================================================
+    // Stage B
+    // =========================================================================
+    logic is_rnd, is_mac, is_pass, is_out, is_clr, m8, m16, m32;
+    assign is_rnd  = (inst_q.opcode == `PE_RND_OPCODE);
+    assign is_mac  = (inst_q.opcode == `PE_MAC_OPCODE) && (inst_q.value == `PE_MAC_VALUE);
+    assign is_pass = (inst_q.opcode == `PE_MAC_OPCODE) && (inst_q.value == `PE_PASS_VALUE);
+    assign is_out  = (inst_q.opcode == `PE_MAC_OPCODE) && (inst_q.value == `PE_OUT_VALUE);
+    assign is_clr  = (inst_q.opcode == `PE_MAC_OPCODE) && (inst_q.value == `PE_CLR_VALUE);
+    assign m8      = (inst_q.mode == `MODE_INT8);
+    assign m16     = (inst_q.mode == `MODE_INT16);
+    assign m32     = !m8 && !m16;
 
     logic [63:0] acc_q;
     logic [31:0] out_q;
 
-    wire  [31:0] a = vector_input;
-    wire  [31:0] b = matrix_input;
+    // MAC: add the registered product to each accumulator lane (each lane
+    // wraps at its own width). One adder set per mode, inputs zeroed when idle.
+    logic [63:0] acc8, acc16, acc32, op8, op16, op32;
+    assign acc8  = (is_mac && m8)  ? acc_q  : '0;
+    assign op8   = (is_mac && m8)  ? opnd_q : '0;
+    assign acc16 = (is_mac && m16) ? acc_q  : '0;
+    assign op16  = (is_mac && m16) ? opnd_q : '0;
+    assign acc32 = (is_mac && m32) ? acc_q  : '0;
+    assign op32  = (is_mac && m32) ? opnd_q : '0;
 
-    // -------------------------------------------------------------------------
-    // MAC, one fused multiply-add per lane per mode, inputs zeroed when idle
-    // -------------------------------------------------------------------------
-    logic        mac8_en, mac16_en, mac32_en;
-    assign mac8_en  = is_mac && m8;
-    assign mac16_en = is_mac && m16;
-    assign mac32_en = is_mac && m32;
-
-    logic [31:0] a8,  b8,  a16, b16, a32, b32;
-    logic [63:0] acc8, acc16, acc32;
-    assign a8    = mac8_en  ? a     : '0;
-    assign b8    = mac8_en  ? b     : '0;
-    assign acc8  = mac8_en  ? acc_q : '0;
-    assign a16   = mac16_en ? a     : '0;
-    assign b16   = mac16_en ? b     : '0;
-    assign acc16 = mac16_en ? acc_q : '0;
-    assign a32   = mac32_en ? a     : '0;
-    assign b32   = mac32_en ? b     : '0;
-    assign acc32 = mac32_en ? acc_q : '0;
-
-    // Each lane wraps at its own width (MAC does not saturate).
     logic [63:0] mac8_val, mac16_val, mac32_val, mac_val;
     always_comb begin
-        for (int i = 0; i < 4; i++) begin
-            mac8_val[16*i +: 16] = $signed(acc8[16*i +: 16])
-                                 + $signed(a8[8*i +: 8]) * $signed(b8[8*i +: 8]);
-        end
-        for (int i = 0; i < 2; i++) begin
-            mac16_val[32*i +: 32] = $signed(acc16[32*i +: 32])
-                                  + $signed(a16[16*i +: 16]) * $signed(b16[16*i +: 16]);
-        end
-        mac32_val = $signed(acc32) + $signed(a32) * $signed(b32);
+        for (int i = 0; i < 4; i++) mac8_val[16*i +: 16]  = acc8[16*i +: 16]  + op8[16*i +: 16];
+        for (int i = 0; i < 2; i++) mac16_val[32*i +: 32] = acc16[32*i +: 32] + op16[32*i +: 32];
+        mac32_val = acc32 + op32;
     end
-
     assign mac_val = m8 ? mac8_val : (m16 ? mac16_val : mac32_val);
 
-    // -------------------------------------------------------------------------
-    // PASS: sign-extend each input lane of a (the vector) into its acc lane
-    // -------------------------------------------------------------------------
-    logic [63:0] pass_val;
-    always_comb begin
-        if (m8)       pass_val = {{8{a[31]}}, a[31:24], {8{a[23]}}, a[23:16],
-                                  {8{a[15]}}, a[15:8],  {8{a[7]}},  a[7:0]};
-        else if (m16) pass_val = {{16{a[31]}}, a[31:16], {16{a[15]}}, a[15:0]};
-        else          pass_val = {{32{a[31]}}, a};
-    end
-
-    // -------------------------------------------------------------------------
     // OUT: saturate each accumulator lane to the output lane width. A lane
     // fits when every bit from the output's sign bit upward matches;
     // otherwise it is pinned to the most negative or most positive value.
-    // -------------------------------------------------------------------------
     function automatic logic [7:0] sat_16_to_8(input logic [15:0] v);
         if (&v[15:7] || ~|v[15:7]) sat_16_to_8 = v[7:0];
         else                       sat_16_to_8 = v[15] ? 8'h80 : 8'h7F;
@@ -130,18 +163,14 @@ module processing_element(
         else          out_val = sat_64_to_32(acc_q);
     end
 
-    // -------------------------------------------------------------------------
-    // RND: divide each accumulator lane by 2^s, round to nearest, ties to even,
-    // with rounders at each mode's true lane width. Inputs are zero unless
-    // that mode is rounding, so the shifters stay quiet during MAC.
-    //
+    // RND: divide each accumulator lane by 2^s, round to nearest, ties to
+    // even, with rounders at each mode's true lane width (inputs zeroed unless
+    // that mode is rounding).
     // Per lane: q = floor(v / 2^s) via arithmetic shift; rem = the low s bits
     // of v. rem above half -> q + 1; exactly half -> round q to even; below
     // -> q. When s >= W, |v / 2^s| <= 1/2 and the only tie (-1/2) rounds to
     // the even value 0, so the result is 0; handling that separately keeps
-    // every other intermediate within W bits. (s <= 31, so only the 16-bit
-    // lanes can reach it.)
-    // -------------------------------------------------------------------------
+    // every other intermediate within W bits (only 16-bit lanes reach it).
     function automatic logic [15:0] rnd16(input logic [15:0] v, input logic [4:0] s);
         logic signed [15:0] q;
         logic        [15:0] rem, half;
@@ -184,7 +213,7 @@ module processing_element(
     assign rnd_in8  = (is_rnd && m8)  ? acc_q : '0;
     assign rnd_in16 = (is_rnd && m16) ? acc_q : '0;
     assign rnd_in32 = (is_rnd && m32) ? acc_q : '0;
-    assign shift    = pe_inst.value[4:0];
+    assign shift    = inst_q.value[4:0];
 
     always_comb begin
         if (m8)       rnd_val = {rnd16(rnd_in8[63:48], shift), rnd16(rnd_in8[47:32], shift),
@@ -193,42 +222,32 @@ module processing_element(
         else          rnd_val = rnd64(rnd_in32, shift);
     end
 
-    // -------------------------------------------------------------------------
-    // Registers. Each has its own write enable so clock gating can stop the
-    // clock to it whenever it isn't written: the accumulator only on
-    // MAC/PASS/RND/CLR, the output register only on OUT/CLR (rare). Both
-    // update only on edges where pe_inst_valid is 1; reset clears both.
-    // NOP and unused encodings write neither.
-    // -------------------------------------------------------------------------
+    // Accumulator and output registers, each with its own enable so clock
+    // gating keeps them off when not written (the output register only
+    // changes on OUT/CLR). NOP and unused encodings write neither.
     logic        acc_we, out_we;
     logic [63:0] acc_d;
     logic [31:0] out_d;
 
-    assign acc_we = pe_inst_valid && (is_mac || is_pass || is_rnd || is_clr);
-    assign out_we = pe_inst_valid && (is_out || is_clr);
+    assign acc_we = exec_q && (is_mac || is_pass || is_rnd || is_clr);
+    assign out_we = exec_q && (is_out || is_clr);
 
     always_comb begin
         if      (is_mac)  acc_d = mac_val;
-        else if (is_pass) acc_d = pass_val;
+        else if (is_pass) acc_d = opnd_q;
         else if (is_rnd)  acc_d = rnd_val;
         else              acc_d = '0;           // CLR
         out_d = is_clr ? '0 : out_val;
     end
 
     always_ff @(posedge clk, negedge rst_n) begin
-        if (rst_n == '0) begin
-            acc_q <= '0;
-        end else if (acc_we) begin
-            acc_q <= acc_d;
-        end
+        if (rst_n == '0) acc_q <= '0;
+        else if (acc_we) acc_q <= acc_d;
     end
 
     always_ff @(posedge clk, negedge rst_n) begin
-        if (rst_n == '0) begin
-            out_q <= '0;
-        end else if (out_we) begin
-            out_q <= out_d;
-        end
+        if (rst_n == '0) out_q <= '0;
+        else if (out_we) out_q <= out_d;
     end
 
     // A WRITE stores whatever the last OUT (or CLR) left in the output register.
