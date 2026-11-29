@@ -71,7 +71,26 @@ set_dont_touch_network $RST
 # Synthesize Design (Optimize for Timing)
 ##########################################
 set_optimize_registers true -design ${DESIGN_TARGET}
-compile_ultra -retime -timing_high_effort_script
+
+# compile_ultra needs a DC-Expert license. If the class pool is full, DC skips
+# it and still writes (meaningless, area 0) reports, so wait for one instead.
+while {[get_license DC-Expert] == 0} {
+    echo "Waiting for a DC-Expert license..."
+    sh sleep 120
+}
+echo "DC-Expert license acquired"
+
+# Optional clock gating (make synthesize CLOCK_GATING=1). Registers that share
+# an enable get one integrated clock-gating cell, so the main clock drives a
+# few gates instead of every flop, and gated branches only toggle when written.
+if {![info exists CLOCK_GATING]} { set CLOCK_GATING 0 }
+if {$CLOCK_GATING} {
+    set_clock_gating_style -sequential_cell latch -positive_edge_logic {integrated} \
+        -control_point before -minimum_bitwidth 4
+    compile_ultra -retime -timing_high_effort_script -gate_clock
+} else {
+    compile_ultra -retime -timing_high_effort_script
+}
 
 
 ##########################
@@ -92,6 +111,7 @@ report_qor
 redirect "reports/qor_report" { report_qor }
 check_error
 redirect "reports/error_checking_report" { check_error }
+redirect "reports/clock_gating_report" { report_clock_gating }
 
 ###################################
 # Save the Design DataBase

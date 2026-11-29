@@ -34,3 +34,6 @@ alib-52/
 # Submission and local environments
 assignment2.zip
 ee271-conda-env-p2/
+
+# Extra copies of the synth folder for parallel runs
+unoptimized_verilog/synth_*/
