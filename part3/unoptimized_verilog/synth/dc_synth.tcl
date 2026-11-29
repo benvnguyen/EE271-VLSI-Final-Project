@@ -74,8 +74,18 @@ set_dont_touch_network $RST
 # moving a flop past a point where its signal fans out duplicates it once per
 # branch (Run A: PE registers grew 5.7x). RETIME=0 keeps exactly the flops in
 # the RTL, for designs that are already pipelined by hand.
+#
+# RETIME=2 retimes only the PE's multiplier pipeline registers (mpipe*_q):
+# every other flop is marked dont_retime, so DC can split the multiplier
+# across stages without touching the accumulator, output, instruction or
+# controller registers.
 if {![info exists RETIME]} { set RETIME 1 }
-if {$RETIME} {
+if {$RETIME == 2} {
+    set_optimize_registers true -design ${DESIGN_TARGET}
+    set_dont_retime [get_cells -hierarchical -filter "is_sequential==true"] true
+    set_dont_retime [get_cells -hierarchical -filter "is_sequential==true && full_name=~*mpipe*"] false
+    set RETIME_FLAG "-retime"
+} elseif {$RETIME} {
     set_optimize_registers true -design ${DESIGN_TARGET}
     set RETIME_FLAG "-retime"
 } else {
