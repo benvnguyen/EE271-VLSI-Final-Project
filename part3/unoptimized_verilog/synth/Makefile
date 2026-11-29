@@ -10,12 +10,14 @@ CLK_PERIOD=2.000;   # Target Clock Period (ns)
 TARGET_AREA=150000; # Target Area (um^2)
 DESIGN_TARGET=top;  # Design Name
 CLOCK_GATING=0;     # 1 = let DC insert clock gating
+RETIME=1;           # 0 = keep the RTL's flops (no register retiming)
 
 SET_SYNTH_PARAMS = 	\
 			set DESIGN_TARGET  $(DESIGN_TARGET);  \
 			set CLK_PERIOD     $(CLK_PERIOD); 	  \
 			set TARGET_AREA    $(TARGET_AREA);	  \
-			set CLOCK_GATING   $(CLOCK_GATING);
+			set CLOCK_GATING   $(CLOCK_GATING);	  \
+			set RETIME         $(RETIME);
 
 
 DC_COMMAND_STRING = "$(SET_SYNTH_PARAMS) source -echo -verbose dc_synth.tcl"
