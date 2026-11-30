@@ -101,6 +101,8 @@ while {[get_license DC-Expert] == 0} {
 }
 echo "DC-Expert license acquired"
 
+# POWER SAVING 2 of 2 (clock gating), paired with the PE's per-register write
+# enables: power 18.84 -> 15.96 mW, area -13%, FoM 2,528 -> 1,861.
 # Optional clock gating (make synthesize CLOCK_GATING=1). Registers that share
 # an enable get one integrated clock-gating cell, so the main clock drives a
 # few gates instead of every flop, and gated branches only toggle when written.
