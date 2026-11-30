@@ -222,7 +222,33 @@ public:
             // TODO: Your code here 
             // Note:
             // 1. dont forget to an a wait(); within the while loop to avoid infinite zero-delay loop, preferably in the count loop
-           
+
+            // Each instruction runs count + 1 times, as in the Part 2 controller.
+            // Every run sends the memory instruction (with that run's offsets)
+            // to the buffer and the same PE instruction to all 16 PEs; the
+            // offsets then step by their inc bits. The channel handshakes
+            // order the work: a READ's data waits for the PEs to pop it, and a
+            // WRITE waits for the PEs' OUT results.
+            spec::Instruction::Instruction inst(inst_in.Pop());
+            spec::Instruction::MemoryInstruction mem_inst = inst.mem_instruction();
+            spec::Instruction::ProcessingElementInstruction pe_inst = inst.pe_instruction();
+            NVUINTW(spec::Instruction::InstructionConfiguration::COUNT_BITWIDTH) count = inst.count();
+            NVUINTW(spec::Instruction::InstructionConfiguration::COUNT_BITWIDTH) run = 0;
+
+            while (1) {
+                buf_inst.Push(mem_inst.packed);
+                #pragma hls_unroll yes
+                for (int i = 0; i < spec::N_PE; i++) {
+                    pe_inst_channels[i].Push(pe_inst.packed);
+                }
+                wait();
+
+                if (run == count) break;
+                run++;
+                mem_inst.set_mema_offset(mem_inst.mema_offset() + inst.mema_inc());
+                mem_inst.set_memb_offset(mem_inst.memb_offset() + inst.memb_inc());
+            }
+
             ////////////// END IMPLEMENTATION HERE ////////////////
         }
     }
