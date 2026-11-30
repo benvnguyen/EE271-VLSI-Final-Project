@@ -10,7 +10,7 @@ CLK_PERIOD=2.000;   # Target Clock Period (ns)
 TARGET_AREA=150000; # Target Area (um^2)
 DESIGN_TARGET=top;  # Design Name
 CLOCK_GATING=0;     # 1 = let DC insert clock gating
-RETIME=1;           # 0 = no retiming; 2 = retime only the PE multiplier pipeline
+RETIME=1;           # 0 = none; 2 = PE multiplier pipeline only; 3 = all but acc/out regs
 
 SET_SYNTH_PARAMS = 	\
 			set DESIGN_TARGET  $(DESIGN_TARGET);  \

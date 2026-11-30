@@ -83,8 +83,18 @@ set_dont_touch_network $RST
 # pe_mult's two middle registers (mpipe*) is dont_retime, so the multiplier is
 # split across cycles without touching the accumulator, output, instruction
 # or controller registers.
+#
+# RETIME=3 is RETIME=1 with the PEs' accumulator and output registers marked
+# dont_retime. Every run without retiming finished 0.10-0.17 ns over its
+# target (even at a relaxed 2.0 ns), while every run with it closed; but
+# retiming the accumulator is what duplicated registers in Run A. This keeps
+# retiming's final timing fixes everywhere else.
 if {![info exists RETIME]} { set RETIME 1 }
-if {$RETIME == 2} {
+if {$RETIME == 3} {
+    set_optimize_registers true -design ${DESIGN_TARGET}
+    set_dont_retime [get_cells -hierarchical -filter "is_sequential==true && (full_name=~*acc_q_reg* || full_name=~*out_q_reg*)"] true
+    set RETIME_FLAG "-retime"
+} elseif {$RETIME == 2} {
     set_optimize_registers false -design ${DESIGN_TARGET}
     set_optimize_registers true -design pe_mult
     set_ungroup [get_designs pe_mult] false
