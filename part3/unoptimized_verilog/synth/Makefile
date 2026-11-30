@@ -6,11 +6,13 @@ VG=ivd-gv
 CLK_PERIOD=2.000;   # Target Clock Period (ns)
 TARGET_AREA=150000; # Target Area (um^2)
 DESIGN_TARGET=top;  # Design Name
+CLOCK_GATING=0;     # 1 = let DC insert clock gating
 
 SET_SYNTH_PARAMS = 	\
 			set DESIGN_TARGET  $(DESIGN_TARGET);  \
 			set CLK_PERIOD     $(CLK_PERIOD); 	  \
-			set TARGET_AREA    $(TARGET_AREA);	
+			set TARGET_AREA    $(TARGET_AREA);	  \
+			set CLOCK_GATING   $(CLOCK_GATING);
 
 
 DC_COMMAND_STRING = "$(SET_SYNTH_PARAMS) source -echo -verbose dc_synth.tcl"
