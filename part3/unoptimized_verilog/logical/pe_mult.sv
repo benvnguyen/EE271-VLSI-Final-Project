@@ -22,6 +22,9 @@
 // which are the exact lane products. PASS reuses the array as a x 1 (b is
 // replaced by 1 in every lane), giving a sign-extended into each lane.
 //
+// POWER SAVING 1 and 2 of 2 (from #25), carried into the multiplier: the
+// per-stage enables are what clock gating turns into gated clocks, and the
+// zeroed unused products are the operand isolation.
 // Each stage register loads only when that stage holds a MAC or PASS, so
 // clock gating keeps the pipeline idle otherwise, and unused products are fed
 // zeros so they don't switch.
