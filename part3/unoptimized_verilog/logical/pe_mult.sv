@@ -7,7 +7,8 @@
 // of sixteen 9x9 signed multipliers, each multiplying one byte of a by one
 // byte of b. Registers sit at fixed points so no stage holds a whole wide
 // multiplier:
-//   S0: operand registers (a, b, decoded mode/op)
+//   S0: operand registers (a, b, decoded mode/op, per-mode sign bits and
+//       lane enables)
 //   S1: the sixteen byte-by-byte products p[i][j] = a_byte_i * b_byte_j
 //   S2: diagonal sums s[d] = sum of p[i][j] with i + j = d
 //   S3a: per-mode partial assembly (each output a sum of at most 3 terms)
@@ -36,10 +37,33 @@ module pe_mult (
     output logic [63:0] opnd     // product or PASS value, 5 cycles later
 );
 
+    function automatic logic top_byte(input int i, input logic is8, input logic is16);
+        if (is8)       top_byte = 1'b1;
+        else if (is16) top_byte = (i % 2) == 1;
+        else           top_byte = (i == 3);
+    endfunction
+
+    function automatic logic in_lane(input int i, input int j, input logic is8, input logic is16);
+        if (is8)       in_lane = (i == j);
+        else if (is16) in_lane = (i / 2) == (j / 2);
+        else           in_lane = 1'b1;
+    endfunction
+
     // ---------------------------------------------------------------- S0
     logic        v0, v1, v2, v3;
     logic [31:0] ra, rb;
-    logic [5:0]  dec0, dec1, dec2, dec3;
+    logic [5:0]  dec0, dec1, dec2;
+
+    // The mode-dependent parts of the S1 operands (each byte's sign bit and
+    // which byte pairs are inside a lane) are worked out here and registered
+    // with the operands, so S1 starts from ready per-pair enables instead of
+    // decoding the mode in front of all sixteen multipliers.
+    logic        m8_in, m16_in;
+    assign m8_in  = dec[5] | dec[2];
+    assign m16_in = dec[4] | dec[1];
+
+    logic [3:0]  sa, sb;     // sign bit of each byte of ra / rb for this mode
+    logic [15:0] en;         // en[4*i+j]: byte pair (i, j) is inside a lane
 
     logic [31:0] b_in;
     always_comb begin
@@ -68,27 +92,16 @@ module pe_mult (
             ra   <= a;
             rb   <= b_in;
             dec0 <= dec;
+            for (int i = 0; i < 4; i++) begin
+                sa[i] <= top_byte(i, m8_in, m16_in) & a[8*i+7];
+                sb[i] <= top_byte(i, m8_in, m16_in) & b_in[8*i+7];
+                for (int j = 0; j < 4; j++)
+                    en[4*i+j] <= in_lane(i, j, m8_in, m16_in);
+            end
         end
     end
 
     // ---------------------------------------------------------------- S1
-    logic m8, m16, m32;
-    assign m8  = dec0[5] | dec0[2];
-    assign m16 = dec0[4] | dec0[1];
-    assign m32 = dec0[3] | dec0[0];
-
-    function automatic logic top_byte(input int i, input logic is8, input logic is16);
-        if (is8)       top_byte = 1'b1;
-        else if (is16) top_byte = (i % 2) == 1;
-        else           top_byte = (i == 3);
-    endfunction
-
-    function automatic logic in_lane(input int i, input int j, input logic is8, input logic is16);
-        if (is8)       in_lane = (i == j);
-        else if (is16) in_lane = (i / 2) == (j / 2);
-        else           in_lane = 1'b1;
-    endfunction
-
     logic signed [8:0]  ea [4][4];
     logic signed [8:0]  eb [4][4];
     logic signed [17:0] p_d [4][4];
@@ -97,9 +110,9 @@ module pe_mult (
     always_comb begin
         for (int i = 0; i < 4; i++) begin
             for (int j = 0; j < 4; j++) begin
-                if (in_lane(i, j, m8, m16)) begin
-                    ea[i][j] = $signed({top_byte(i, m8, m16) & ra[8*i+7], ra[8*i +: 8]});
-                    eb[i][j] = $signed({top_byte(j, m8, m16) & rb[8*j+7], rb[8*j +: 8]});
+                if (en[4*i+j]) begin
+                    ea[i][j] = $signed({sa[i], ra[8*i +: 8]});
+                    eb[i][j] = $signed({sb[j], rb[8*j +: 8]});
                 end else begin
                     ea[i][j] = 9'sd0;
                     eb[i][j] = 9'sd0;
@@ -142,35 +155,34 @@ module pe_mult (
     // INT8 and INT16 finish here. INT32 = u0 + u1<<24 + s6<<48, where
     // u0 = s0 + s1<<8 + s2<<16 and u1 = s3 + s4<<8 + s5<<16 (both fit in 40
     // signed bits); S3b does that last 3-term add.
-    logic r8, r16;
+    // Each mode's adders get zeros unless that mode is active, so only one
+    // set switches and x_d is the OR of the three (the inactive two are 0).
+    logic r8, r16, r32;
     assign r8  = dec2[5] | dec2[2];
     assign r16 = dec2[4] | dec2[1];
+    assign r32 = dec2[3] | dec2[0];
 
     logic [63:0] sx64 [7];
     logic [31:0] sx32 [7];
     always_comb begin
         for (int d = 0; d < 7; d++) begin
-            sx64[d] = {{44{s_q[d][19]}}, s_q[d]};
-            sx32[d] = {{12{s_q[d][19]}}, s_q[d]};
+            sx64[d] = r32 ? {{44{s_q[d][19]}}, s_q[d]} : '0;
+            sx32[d] = r16 ? {{12{s_q[d][19]}}, s_q[d]} : '0;
         end
     end
 
+    logic [63:0] x8, x16, x32;
     logic [63:0] x_d, x_q;      // INT8/INT16 result, or INT32's u0
-    logic [39:0] y_d, y_q;      // INT32's u1
-    logic [19:0] z_d, z_q;      // INT32's s6
+    logic [39:0] y_d, y_q;      // INT32's u1 (0 in the other modes)
+    logic [19:0] z_d, z_q;      // INT32's s6 (0 in the other modes)
     always_comb begin
-        y_d = '0;
-        z_d = '0;
-        if (r8) begin
-            x_d = {s_q[6][15:0], s_q[4][15:0], s_q[2][15:0], s_q[0][15:0]};
-        end else if (r16) begin
-            x_d[31:0]  = sx32[0] + (sx32[1] << 8) + (sx32[2] << 16);
-            x_d[63:32] = sx32[4] + (sx32[5] << 8) + (sx32[6] << 16);
-        end else begin
-            x_d = sx64[0] + (sx64[1] << 8) + (sx64[2] << 16);
-            y_d = sx64[3][39:0] + (sx64[4][39:0] << 8) + (sx64[5][39:0] << 16);
-            z_d = s_q[6];
-        end
+        x8          = r8 ? {s_q[6][15:0], s_q[4][15:0], s_q[2][15:0], s_q[0][15:0]} : '0;
+        x16[31:0]   = sx32[0] + (sx32[1] << 8) + (sx32[2] << 16);
+        x16[63:32]  = sx32[4] + (sx32[5] << 8) + (sx32[6] << 16);
+        x32         = sx64[0] + (sx64[1] << 8) + (sx64[2] << 16);
+        x_d         = x8 | x16 | x32;
+        y_d         = sx64[3][39:0] + (sx64[4][39:0] << 8) + (sx64[5][39:0] << 16);
+        z_d         = r32 ? s_q[6] : '0;
     end
 
     always_ff @(posedge clk) begin
@@ -178,18 +190,14 @@ module pe_mult (
             x_q  <= x_d;
             y_q  <= y_d;
             z_q  <= z_d;
-            dec3 <= dec2;
         end
     end
 
     // ---------------------------------------------------------------- S3b
-    logic        r32;
+    // y_q and z_q are 0 outside INT32, so one unconditional add is right for
+    // every mode and no mode select sits in this stage.
     logic [63:0] res_d, res_q;
-    assign r32 = dec3[3] | dec3[0];
-    always_comb begin
-        if (r32) res_d = x_q + ({{24{y_q[39]}}, y_q} << 24) + ({{44{z_q[19]}}, z_q} << 48);
-        else     res_d = x_q;
-    end
+    assign res_d = x_q + ({{24{y_q[39]}}, y_q} << 24) + ({{44{z_q[19]}}, z_q} << 48);
 
     always_ff @(posedge clk) begin
         if (v3) res_q <= res_d;

@@ -104,36 +104,65 @@ module processing_element(
     // =========================================================================
     // Stage B
     // =========================================================================
-    logic is_rnd, is_mac, is_pass, is_out, is_clr, m8, m16, m32;
-    assign is_rnd  = (inst_q.opcode == `PE_RND_OPCODE);
-    assign is_mac  = (inst_q.opcode == `PE_MAC_OPCODE) && (inst_q.value == `PE_MAC_VALUE);
-    assign is_pass = (inst_q.opcode == `PE_MAC_OPCODE) && (inst_q.value == `PE_PASS_VALUE);
-    assign is_out  = (inst_q.opcode == `PE_MAC_OPCODE) && (inst_q.value == `PE_OUT_VALUE);
-    assign is_clr  = (inst_q.opcode == `PE_MAC_OPCODE) && (inst_q.value == `PE_CLR_VALUE);
-    assign m8      = (inst_q.mode == `MODE_INT8);
-    assign m16     = (inst_q.mode == `MODE_INT16);
-    assign m32     = !m8 && !m16;
+    // The controls are decoded from inst4_q and registered alongside inst_q
+    // (same enable), so they always describe the instruction in inst_q while
+    // exec_q is set, and the accumulator's cycle starts from ready select
+    // lines instead of comparing opcode/value/mode first. Before the first
+    // instruction they are 0, which is harmless: nothing is written until
+    // exec_q is set.
+    logic d_rnd, d_mac, d_pass, d_out, d_clr, d_m8, d_m16, d_m32;
+    assign d_rnd  = (inst4_q.opcode == `PE_RND_OPCODE);
+    assign d_mac  = (inst4_q.opcode == `PE_MAC_OPCODE) && (inst4_q.value == `PE_MAC_VALUE);
+    assign d_pass = (inst4_q.opcode == `PE_MAC_OPCODE) && (inst4_q.value == `PE_PASS_VALUE);
+    assign d_out  = (inst4_q.opcode == `PE_MAC_OPCODE) && (inst4_q.value == `PE_OUT_VALUE);
+    assign d_clr  = (inst4_q.opcode == `PE_MAC_OPCODE) && (inst4_q.value == `PE_CLR_VALUE);
+    assign d_m8   = (inst4_q.mode == `MODE_INT8);
+    assign d_m16  = (inst4_q.mode == `MODE_INT16);
+    assign d_m32  = !d_m8 && !d_m16;
+
+    logic is_rnd, is_mac, is_pass, is_out, is_clr, m8, m16;
+    logic mac8_en, mac16_en, mac32_en, rnd8_en, rnd16_en, rnd32_en;
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == '0) begin
+            {is_rnd, is_mac, is_pass, is_out, is_clr, m8, m16}            <= '0;
+            {mac8_en, mac16_en, mac32_en, rnd8_en, rnd16_en, rnd32_en}    <= '0;
+        end else if (exec4_q) begin
+            is_rnd   <= d_rnd;
+            is_mac   <= d_mac;
+            is_pass  <= d_pass;
+            is_out   <= d_out;
+            is_clr   <= d_clr;
+            m8       <= d_m8;
+            m16      <= d_m16;
+            mac8_en  <= d_mac && d_m8;
+            mac16_en <= d_mac && d_m16;
+            mac32_en <= d_mac && d_m32;
+            rnd8_en  <= d_rnd && d_m8;
+            rnd16_en <= d_rnd && d_m16;
+            rnd32_en <= d_rnd && d_m32;
+        end
+    end
 
     logic [63:0] acc_q;
     logic [31:0] out_q;
 
     // MAC: add the registered product to each accumulator lane (each lane
-    // wraps at its own width). One adder set per mode, inputs zeroed when idle.
+    // wraps at its own width). One adder set per mode, inputs zeroed when idle,
+    // so an idle set's sum is 0.
     logic [63:0] acc8, acc16, acc32, op8, op16, op32;
-    assign acc8  = (is_mac && m8)  ? acc_q  : '0;
-    assign op8   = (is_mac && m8)  ? opnd_q : '0;
-    assign acc16 = (is_mac && m16) ? acc_q  : '0;
-    assign op16  = (is_mac && m16) ? opnd_q : '0;
-    assign acc32 = (is_mac && m32) ? acc_q  : '0;
-    assign op32  = (is_mac && m32) ? opnd_q : '0;
+    assign acc8  = mac8_en  ? acc_q  : '0;
+    assign op8   = mac8_en  ? opnd_q : '0;
+    assign acc16 = mac16_en ? acc_q  : '0;
+    assign op16  = mac16_en ? opnd_q : '0;
+    assign acc32 = mac32_en ? acc_q  : '0;
+    assign op32  = mac32_en ? opnd_q : '0;
 
-    logic [63:0] mac8_val, mac16_val, mac32_val, mac_val;
+    logic [63:0] mac8_val, mac16_val, mac32_val;
     always_comb begin
         for (int i = 0; i < 4; i++) mac8_val[16*i +: 16]  = acc8[16*i +: 16]  + op8[16*i +: 16];
         for (int i = 0; i < 2; i++) mac16_val[32*i +: 32] = acc16[32*i +: 32] + op16[32*i +: 32];
         mac32_val = acc32 + op32;
     end
-    assign mac_val = m8 ? mac8_val : (m16 ? mac16_val : mac32_val);
 
     // OUT: saturate each accumulator lane to the output lane width. A lane
     // fits when every bit from the output's sign bit upward matches;
@@ -215,18 +244,19 @@ module processing_element(
         else         rnd64 = q + {63'd0, g & (sticky | q[0])};
     endfunction
 
-    logic [63:0] rnd_in8, rnd_in16, rnd_in32, rnd_val;
+    // A rounder fed 0 returns 0 for every shift, so the idle two contribute 0.
+    logic [63:0] rnd_in8, rnd_in16, rnd_in32, rnd8_val, rnd16_val, rnd32_val;
     logic [4:0]  shift;
-    assign rnd_in8  = (is_rnd && m8)  ? acc_q : '0;
-    assign rnd_in16 = (is_rnd && m16) ? acc_q : '0;
-    assign rnd_in32 = (is_rnd && m32) ? acc_q : '0;
+    assign rnd_in8  = rnd8_en  ? acc_q : '0;
+    assign rnd_in16 = rnd16_en ? acc_q : '0;
+    assign rnd_in32 = rnd32_en ? acc_q : '0;
     assign shift    = inst_q.value[4:0];
 
     always_comb begin
-        if (m8)       rnd_val = {rnd16(rnd_in8[63:48], shift), rnd16(rnd_in8[47:32], shift),
-                                 rnd16(rnd_in8[31:16], shift), rnd16(rnd_in8[15:0],  shift)};
-        else if (m16) rnd_val = {rnd32(rnd_in16[63:32], shift), rnd32(rnd_in16[31:0], shift)};
-        else          rnd_val = rnd64(rnd_in32, shift);
+        rnd8_val  = {rnd16(rnd_in8[63:48], shift), rnd16(rnd_in8[47:32], shift),
+                     rnd16(rnd_in8[31:16], shift), rnd16(rnd_in8[15:0],  shift)};
+        rnd16_val = {rnd32(rnd_in16[63:32], shift), rnd32(rnd_in16[31:0], shift)};
+        rnd32_val = rnd64(rnd_in32, shift);
     end
 
     // Accumulator and output registers, each with its own enable so clock
@@ -239,11 +269,13 @@ module processing_element(
     assign acc_we = exec_q && (is_mac || is_pass || is_rnd || is_clr);
     assign out_we = exec_q && (is_out || is_clr);
 
+    // Every term not selected by the instruction is 0 (zeroed adder and
+    // rounder inputs, gated PASS), so a single OR picks the active one and
+    // CLR, which selects none, writes 0.
     always_comb begin
-        if      (is_mac)  acc_d = mac_val;
-        else if (is_pass) acc_d = opnd_q;
-        else if (is_rnd)  acc_d = rnd_val;
-        else              acc_d = '0;           // CLR
+        acc_d = mac8_val | mac16_val | mac32_val
+              | (is_pass ? opnd_q : '0)
+              | rnd8_val | rnd16_val | rnd32_val;
         out_d = is_clr ? '0 : out_val;
     end
 
