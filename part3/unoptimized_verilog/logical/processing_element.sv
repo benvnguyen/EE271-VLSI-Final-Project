@@ -55,6 +55,10 @@ module processing_element(
     wire  [31:0] a = vector_input;
     wire  [31:0] b = matrix_input;
 
+    // POWER SAVING 1 of 2 (operand isolation): each mode's multiply-add sees
+    // zeros unless this cycle is a MAC in that mode, so the two idle circuits
+    // stop switching. With the rounder isolation below, this cut PE power from
+    // 46.77 to 18.84 mW (FoM 4,110 -> 2,528), at the cost of +53% area.
     // -------------------------------------------------------------------------
     // MAC, one fused multiply-add per lane per mode, inputs zeroed when idle
     // -------------------------------------------------------------------------
@@ -179,6 +183,8 @@ module processing_element(
         else                  rnd64 = q;
     endfunction
 
+    // POWER SAVING 1 of 2, continued: the rounders see zeros except during an
+    // RND in their own mode, so they stay quiet through every MAC.
     logic [63:0] rnd_in8, rnd_in16, rnd_in32, rnd_val;
     logic [4:0]  shift;
     assign rnd_in8  = (is_rnd && m8)  ? acc_q : '0;
@@ -193,6 +199,11 @@ module processing_element(
         else          rnd_val = rnd64(rnd_in32, shift);
     end
 
+    // POWER SAVING 2 of 2 (clock gating): these write enables are what
+    // CLOCK_GATING=1 in dc_synth.tcl turns into clock-gate cells, so a register
+    // gets no clock on cycles it isn't written. Cut power from 18.84 to
+    // 15.96 mW and area by 13% (FoM 2,528 -> 1,861); the clock network had
+    // been 62% of the counted power.
     // -------------------------------------------------------------------------
     // Registers. Each has its own write enable so clock gating can stop the
     // clock to it whenever it isn't written: the accumulator only on
