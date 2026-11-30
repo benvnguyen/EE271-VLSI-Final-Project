@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <style>
+      .h1 { font-size: 22px; font-weight: 700; fill: #1f2328; }
+      .sub { font-size: 14px; fill: #59636e; }
+      .h2 { font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .h2n { font-size: 16px; font-weight: 400; fill: #59636e; }
+      .row { font-size: 13px; fill: #1f2328; text-anchor: end; }
+      .rowm { font-size: 11px; fill: #59636e; text-anchor: end; }
+      .cyc { font-size: 11px; fill: #59636e; text-anchor: middle; font-family: 'SF Mono', Menlo, Consolas, monospace; }
+      .c { font-size: 12px; fill: #1f2328; text-anchor: middle; font-family: 'SF Mono', Menlo, Consolas, monospace; font-weight: 600; }
+      .cm { font-size: 12px; fill: #59636e; text-anchor: middle; font-family: 'SF Mono', Menlo, Consolas, monospace; }
+      .note { font-size: 13px; fill: #1f2328; }
+      .notem { font-size: 12px; fill: #59636e; }
+      .badge { font-size: 12px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .leg { font-size: 12px; fill: #59636e; }
+      .lane { fill: #f6f8fa; }
+      .rd { fill: #ddf4ff; stroke: #0b6bcb; stroke-width: 1.3; }
+      .pe { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.3; }
+      .wr { fill: #fff1e5; stroke: #bc4c00; stroke-width: 1.3; }
+      .ft { fill: #eaeef2; stroke: #8c959f; stroke-width: 1.3; }
+      .nop { fill: #ffffff; stroke: #8c959f; stroke-width: 1.1; stroke-dasharray: 3 3; }
+      .stall { fill: #ffebe9; stroke: #cf222e; stroke-width: 1.3; stroke-dasharray: 4 3; }
+      .hl { fill: #0b6bcb; fill-opacity: 0.08; stroke: #0b6bcb; stroke-opacity: 0.5; stroke-dasharray: 4 3; }
+    </style>
+  </defs>
+  <rect width="1000" height="500" fill="#ffffff"/>
+
+  <text class="h1" x="24" y="38">PR #26: the controller starts a new run every cycle</text>
+  <text class="sub" x="24" y="60">Same program in both charts: a MAC that runs 3 times (Count = 2), then OUT, then WRITE. One column = one clock cycle.</text>
+
+  <!-- ===== Before: cells x = 160 + 60*(c-1) ===== -->
+  <text class="h2" x="24" y="100">Before #26</text><text class="h2n" x="112" y="100">13 cycles · one phase per cycle, plus an idle cycle to fetch each instruction</text>
+  <g>
+    <text class="cyc" x="188" y="122">1</text><text class="cyc" x="248" y="122">2</text><text class="cyc" x="308" y="122">3</text>
+    <text class="cyc" x="368" y="122">4</text><text class="cyc" x="428" y="122">5</text><text class="cyc" x="488" y="122">6</text>
+    <text class="cyc" x="548" y="122">7</text><text class="cyc" x="608" y="122">8</text><text class="cyc" x="668" y="122">9</text>
+    <text class="cyc" x="728" y="122">10</text><text class="cyc" x="788" y="122">11</text><text class="cyc" x="848" y="122">12</text>
+    <text class="cyc" x="908" y="122">13</text>
+  </g>
+  <rect class="lane" x="158" y="130" width="784" height="34" rx="4"/>
+  <rect class="lane" x="158" y="168" width="784" height="34" rx="4"/>
+  <rect class="lane" x="158" y="206" width="784" height="34" rx="4"/>
+  <text class="row" x="148" y="151">fetch</text>
+  <text class="row" x="148" y="189">buffer</text>
+  <text class="row" x="148" y="227">PEs</text>
+
+  <rect class="ft" x="162" y="132" width="52" height="30" rx="4"/><text class="c" x="188" y="152">MAC</text>
+  <rect class="ft" x="582" y="132" width="52" height="30" rx="4"/><text class="c" x="608" y="152">OUT</text>
+  <rect class="ft" x="762" y="132" width="52" height="30" rx="4"/><text class="c" x="788" y="152">WRITE</text>
+
+  <rect class="rd" x="222" y="170" width="52" height="30" rx="4"/><text class="c" x="248" y="190">RD0</text>
+  <rect class="rd" x="342" y="170" width="52" height="30" rx="4"/><text class="c" x="368" y="190">RD1</text>
+  <rect class="rd" x="462" y="170" width="52" height="30" rx="4"/><text class="c" x="488" y="190">RD2</text>
+  <rect class="nop" x="642" y="170" width="52" height="30" rx="4"/><text class="cm" x="668" y="190">nop</text>
+  <rect class="wr" x="882" y="170" width="52" height="30" rx="4"/><text class="c" x="908" y="190">WR</text>
+
+  <rect class="pe" x="282" y="208" width="52" height="30" rx="4"/><text class="c" x="308" y="228">MAC0</text>
+  <rect class="pe" x="402" y="208" width="52" height="30" rx="4"/><text class="c" x="428" y="228">MAC1</text>
+  <rect class="pe" x="522" y="208" width="52" height="30" rx="4"/><text class="c" x="548" y="228">MAC2</text>
+  <rect class="pe" x="702" y="208" width="52" height="30" rx="4"/><text class="c" x="728" y="228">OUT</text>
+  <rect class="nop" x="822" y="208" width="52" height="30" rx="4"/><text class="cm" x="848" y="228">nop</text>
+
+  <!-- ===== After ===== -->
+  <text class="h2" x="24" y="290">After #26</text><text class="h2n" x="104" y="290">8 cycles · three stages run at once, a new run enters every cycle</text>
+  <g>
+    <text class="cyc" x="188" y="312">1</text><text class="cyc" x="248" y="312">2</text><text class="cyc" x="308" y="312">3</text>
+    <text class="cyc" x="368" y="312">4</text><text class="cyc" x="428" y="312">5</text><text class="cyc" x="488" y="312">6</text>
+    <text class="cyc" x="548" y="312">7</text><text class="cyc" x="608" y="312">8</text>
+  </g>
+  <rect class="lane" x="158" y="320" width="484" height="34" rx="4"/>
+  <rect class="lane" x="158" y="358" width="484" height="34" rx="4"/>
+  <rect class="lane" x="158" y="396" width="484" height="34" rx="4"/>
+  <text class="row" x="148" y="336">stage 1</text><text class="rowm" x="148" y="349">issue to buffer</text>
+  <text class="row" x="148" y="374">stage 2</text><text class="rowm" x="148" y="387">PEs execute</text>
+  <text class="row" x="148" y="412">stage 3</text><text class="rowm" x="148" y="425">WRITE to MEM2</text>
+
+  <!-- column 3 highlight: a read and a compute in the same cycle -->
+  <rect class="hl" x="278" y="316" width="60" height="80" rx="6"/>
+
+  <rect class="ft" x="162" y="322" width="52" height="30" rx="4"/><text class="c" x="188" y="342">fetch</text>
+  <rect class="rd" x="222" y="322" width="52" height="30" rx="4"/><text class="c" x="248" y="342">RD0</text>
+  <rect class="rd" x="282" y="322" width="52" height="30" rx="4"/><text class="c" x="308" y="342">RD1</text>
+  <rect class="rd" x="342" y="322" width="52" height="30" rx="4"/><text class="c" x="368" y="342">RD2</text>
+  <rect class="nop" x="402" y="322" width="52" height="30" rx="4"/><text class="cm" x="428" y="342">nop</text>
+  <rect class="nop" x="462" y="322" width="52" height="30" rx="4"/><text class="cm" x="488" y="342">nop</text>
+  <rect class="stall" x="582" y="322" width="52" height="30" rx="4"/><text class="c" x="608" y="342" style="fill:#cf222e">stall</text>
+
+  <rect class="pe" x="282" y="360" width="52" height="30" rx="4"/><text class="c" x="308" y="380">MAC0</text>
+  <rect class="pe" x="342" y="360" width="52" height="30" rx="4"/><text class="c" x="368" y="380">MAC1</text>
+  <rect class="pe" x="402" y="360" width="52" height="30" rx="4"/><text class="c" x="428" y="380">MAC2</text>
+  <rect class="pe" x="462" y="360" width="52" height="30" rx="4"/><text class="c" x="488" y="380">OUT</text>
+  <rect class="nop" x="522" y="360" width="52" height="30" rx="4"/><text class="cm" x="548" y="380">nop</text>
+
+  <rect class="wr" x="582" y="398" width="52" height="30" rx="4"/><text class="c" x="608" y="418">WR</text>
+
+  <!-- badges -->
+  <circle cx="338" cy="316" r="10" fill="#0b6bcb"/><text class="badge" x="338" y="320">1</text>
+  <circle cx="634" cy="322" r="10" fill="#cf222e"/><text class="badge" x="634" y="326">2</text>
+  <circle cx="402" cy="322" r="10" fill="#1a7f37"/><text class="badge" x="402" y="326">3</text>
+
+  <!-- notes, numbered like the PIPELINING 1-3 comments in controller.sv -->
+  <circle cx="676" cy="336" r="10" fill="#0b6bcb"/><text class="badge" x="676" y="340">1</text>
+  <text class="note" x="694" y="335">Overlap: run k+1 reads while run k computes,</text>
+  <text class="notem" x="694" y="351">so a run costs 1 cycle instead of 2.</text>
+  <circle cx="676" cy="380" r="10" fill="#cf222e"/><text class="badge" x="676" y="384">2</text>
+  <text class="note" x="694" y="379">One buffer port: a WRITE takes it, so stage 1</text>
+  <text class="notem" x="694" y="395">waits that cycle (once per output row).</text>
+  <circle cx="676" cy="424" r="10" fill="#1a7f37"/><text class="badge" x="676" y="428">3</text>
+  <text class="note" x="694" y="423">No idle fetch: the next instruction loads on</text>
+  <text class="notem" x="694" y="439">the last run's cycle (OUT starts at cycle 5).</text>
+
+  <!-- legend -->
+  <g transform="translate(160 466)">
+    <rect class="rd" x="0" y="0" width="16" height="14" rx="3"/><text class="leg" x="22" y="11">buffer READ</text>
+    <rect class="pe" x="110" y="0" width="16" height="14" rx="3"/><text class="leg" x="132" y="11">PE compute</text>
+    <rect class="wr" x="218" y="0" width="16" height="14" rx="3"/><text class="leg" x="240" y="11">buffer WRITE</text>
+    <rect class="ft" x="334" y="0" width="16" height="14" rx="3"/><text class="leg" x="356" y="11">fetch</text>
+    <rect class="nop" x="402" y="0" width="16" height="14" rx="3"/><text class="leg" x="424" y="11">NOP slot</text>
+    <rect class="stall" x="490" y="0" width="16" height="14" rx="3"/><text class="leg" x="512" y="11">stall</text>
+    <text class="leg" x="572" y="11">Whole test: 57,848 → about 28,900 cycles.</text>
+  </g>
+</svg>
