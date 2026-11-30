@@ -25,6 +25,12 @@ module controller(
 
     // START IMPLEMENTATION
 
+    // PIPELINING (#26): consecutive runs overlap, so a new run starts every cycle
+    // instead of every other cycle, with no idle cycle between instructions.
+    // Cut total test cycles from 57,848 to about 28,900. Its three parts are
+    // marked PIPELINING 1-3 below and numbered the same way in
+    // part3/docs/diagrams/controller-pipeline.svg.
+    //
     // Each instruction runs Count + 1 times, and a new run starts every cycle.
     // Every run keeps the Python reference order (READ, then the PEs, then
     // WRITE) by spreading it over a pipeline:
@@ -101,6 +107,9 @@ module controller(
     assign run_inst.mema_offset = mema_offset_q;
     assign run_inst.memb_offset = memb_offset_q;
 
+    // PIPELINING 3 of 3 (no idle fetch, #26): on the last run's cycle the next
+    // instruction loads straight into inst_q (the `else if (inst_valid)` branch
+    // of the always_ff below) instead of passing through IDLE.
     // The instruction memory steps to the next instruction on the edge where
     // this is 1, so it is raised exactly on the cycle that instruction is
     // copied into inst_q.
@@ -138,6 +147,9 @@ module controller(
         end
     end
 
+    // PIPELINING 1 of 3 (overlap, #26): the stage registers. Each clock the run
+    // stage 1 just issued moves on to the PEs and older runs move one stage
+    // further, so run k+1 reads while run k computes: 1 cycle per run, not 2.
     always_ff @(posedge clk, negedge rst_n) begin
         if (rst_n == '0) begin
             s2_valid      <= 1'b0;
@@ -173,6 +185,9 @@ module controller(
     assign pe_inst_valid = s2_valid;
     assign pe_dec        = s2_pe_dec;
 
+    // PIPELINING 2 of 3 (one buffer port, #26): a WRITE in the write stage gets
+    // the port, and can_issue holds stage 1 back for that cycle. One stall per
+    // output row, far cheaper than the cycle saved on every run.
     always_comb begin
         if (wr_valid) begin
             buf_inst       = wr_inst;
