@@ -54,12 +54,21 @@ set_dont_touch [get_cells u_buffer/u_output_mem]
 ##################################
 set CLK  "clk"
 set RST  "rst_n"
-create_clock $CLK -period $CLK_PERIOD
+
+# PRE_PERIOD > 0 runs the first compile at that (shorter) period and then
+# re-optimizes incrementally at CLK_PERIOD; see "Final compile at CLK_PERIOD"
+# below. The constraints are the same in both passes; only the clock period
+# (and the input delays derived from it) differ, and every report and
+# results.txt use CLK_PERIOD.
+if {![info exists PRE_PERIOD]} { set PRE_PERIOD 0 }
+if {$PRE_PERIOD > 0} { set SYN_PERIOD $PRE_PERIOD } else { set SYN_PERIOD $CLK_PERIOD }
+
+create_clock $CLK -period $SYN_PERIOD
 set_wire_load_model -name 1K_hvratio_1_4
 set_wire_load_mode top
 set_max_fanout 4.0 [get_ports "*" -filter {@port_direction != out} ]
 set all_inputs_wo_rst_clk [remove_from_collection [remove_from_collection [all_inputs] [get_port $CLK]] [get_port $RST]]
-set_input_delay -clock $CLK [ expr $CLK_PERIOD*3/4 ] $all_inputs_wo_rst_clk
+set_input_delay -clock $CLK [ expr $SYN_PERIOD*3/4 ] $all_inputs_wo_rst_clk
 set_driving_cell -lib_cell "INV_X1" -pin "ZN" [ get_ports "*" -filter {@port_direction == in} ]
 set_input_delay -clock $CLK 0 instruction_count
 set_max_area $TARGET_AREA
@@ -83,8 +92,18 @@ set_dont_touch_network $RST
 # pe_mult's two middle registers (mpipe*) is dont_retime, so the multiplier is
 # split across cycles without touching the accumulator, output, instruction
 # or controller registers.
+#
+# RETIME=3 is RETIME=1 with the PEs' accumulator and output registers marked
+# dont_retime. Every run without retiming finished 0.10-0.17 ns over its
+# target (even at a relaxed 2.0 ns), while every run with it closed; but
+# retiming the accumulator is what duplicated registers in Run A. This keeps
+# retiming's final timing fixes everywhere else.
 if {![info exists RETIME]} { set RETIME 1 }
-if {$RETIME == 2} {
+if {$RETIME == 3} {
+    set_optimize_registers true -design ${DESIGN_TARGET}
+    set_dont_retime [get_cells -hierarchical -filter "is_sequential==true && (full_name=~*acc_q_reg* || full_name=~*out_q_reg*)"] true
+    set RETIME_FLAG "-retime"
+} elseif {$RETIME == 2} {
     set_optimize_registers false -design ${DESIGN_TARGET}
     set_optimize_registers true -design pe_mult
     set_ungroup [get_designs pe_mult] false
@@ -97,6 +116,17 @@ if {$RETIME == 2} {
 } else {
     set_optimize_registers false -design ${DESIGN_TARGET}
     set RETIME_FLAG ""
+}
+
+# REG_MERGE=0 keeps every PE's own copy of registers that hold the same value
+# in all PEs (the broadcast vector operand, the instruction and decode
+# pipelines). DC otherwise merges them into one flop per bit, which then
+# drives every PE's multiplier and accumulator logic through a large buffer
+# tree inside the cycle; the tree grows with PE_COUNT. Unmerged, the broadcast
+# fanout sits on register-to-register paths that have a whole cycle to spare.
+if {![info exists REG_MERGE]} { set REG_MERGE 1 }
+if {!$REG_MERGE} {
+    set compile_enable_register_merging false
 }
 
 # compile_ultra needs a DC-Expert license. If the class pool is full, DC skips
@@ -119,6 +149,45 @@ if {$CLOCK_GATING} {
     eval compile_ultra $RETIME_FLAG -timing_high_effort_script -gate_clock
 } else {
     eval compile_ultra $RETIME_FLAG -timing_high_effort_script
+}
+
+# Final compile at CLK_PERIOD (only when PRE_PERIOD > 0).
+# A compile at a period close to what the design can reach has, in every run
+# so far, finished 0.10-0.17 ns over it (Run J at 1.25 ns ended at 1.42 ns,
+# while the same RTL reached 1.20 ns when asked for 1.10 ns): the
+# architectures DC picks for a looser target turn out slower than it
+# estimated. Compiling first at a shorter period makes it pick the fast ones;
+# the incremental compile then re-optimizes the netlist (recovering area and
+# power where there is slack) under the real constraints at CLK_PERIOD.
+if {$PRE_PERIOD > 0} {
+    create_clock $CLK -period $CLK_PERIOD
+    set_input_delay -clock $CLK [ expr $CLK_PERIOD*3/4 ] $all_inputs_wo_rst_clk
+    set_input_delay -clock $CLK 0 instruction_count
+    echo "Re-optimizing at CLK_PERIOD = $CLK_PERIOD (first compile was at $PRE_PERIOD)"
+    compile_ultra -incremental
+}
+
+# INCREMENTAL=1: up to two more incremental compiles at CLK_PERIOD while the
+# worst slack is negative and still improving.
+proc worst_slack {} {
+    set s 0
+    catch { set s [get_attribute [get_timing_paths -max_paths 1] slack] }
+    if {$s == ""} { set s 0 }
+    return $s
+}
+if {![info exists INCREMENTAL]} { set INCREMENTAL 0 }
+if {$INCREMENTAL} {
+    for {set pass 1} {$pass <= 2} {incr pass} {
+        set wns [worst_slack]
+        echo "Worst slack before incremental pass $pass: $wns"
+        if {$wns >= 0} { break }
+        compile_ultra -incremental
+        if {[worst_slack] <= $wns + 0.005} {
+            echo "Incremental pass $pass did not improve the worst slack; stopping"
+            break
+        }
+    }
+    echo "Worst slack after incremental passes: [worst_slack]"
 }
 
 

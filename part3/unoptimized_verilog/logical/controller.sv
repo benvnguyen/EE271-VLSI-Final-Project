@@ -56,7 +56,7 @@ module controller(
 
     // Cycles between the PEs taking an instruction and their registers
     // showing its result; must match processing_element.sv.
-    localparam int PE_LAT = 4;
+    localparam int PE_LAT = 5;
 
     instruction_t                               inst_q;
     logic [`CONTROLLER_COUNT_BITWIDTH-1:0]      runs_done_q;

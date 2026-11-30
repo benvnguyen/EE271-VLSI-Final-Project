@@ -10,14 +10,20 @@ CLK_PERIOD=2.000;   # Target Clock Period (ns)
 TARGET_AREA=150000; # Target Area (um^2)
 DESIGN_TARGET=top;  # Design Name
 CLOCK_GATING=0;     # 1 = let DC insert clock gating
-RETIME=1;           # 0 = no retiming; 2 = retime only the PE multiplier pipeline
+RETIME=1;           # 0 = none; 2 = PE multiplier pipeline only; 3 = all but acc/out regs
+REG_MERGE=1;        # 0 = keep each PE's copy of registers shared by all PEs
+INCREMENTAL=0;      # 1 = up to 2 incremental compiles while slack is negative
+PRE_PERIOD=0;       # > 0: first compile at this period, then re-optimize at CLK_PERIOD
 
 SET_SYNTH_PARAMS = 	\
 			set DESIGN_TARGET  $(DESIGN_TARGET);  \
 			set CLK_PERIOD     $(CLK_PERIOD); 	  \
 			set TARGET_AREA    $(TARGET_AREA);	  \
 			set CLOCK_GATING   $(CLOCK_GATING);	  \
-			set RETIME         $(RETIME);
+			set RETIME         $(RETIME);		  \
+			set REG_MERGE      $(REG_MERGE);	  \
+			set INCREMENTAL    $(INCREMENTAL);	  \
+			set PRE_PERIOD     $(PRE_PERIOD);
 
 
 DC_COMMAND_STRING = "$(SET_SYNTH_PARAMS) source -echo -verbose dc_synth.tcl"
