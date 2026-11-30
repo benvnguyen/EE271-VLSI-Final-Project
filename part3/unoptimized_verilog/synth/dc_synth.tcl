@@ -109,6 +109,17 @@ if {$RETIME == 3} {
     set RETIME_FLAG ""
 }
 
+# REG_MERGE=0 keeps every PE's own copy of registers that hold the same value
+# in all PEs (the broadcast vector operand, the instruction and decode
+# pipelines). DC otherwise merges them into one flop per bit, which then
+# drives every PE's multiplier and accumulator logic through a large buffer
+# tree inside the cycle; the tree grows with PE_COUNT. Unmerged, the broadcast
+# fanout sits on register-to-register paths that have a whole cycle to spare.
+if {![info exists REG_MERGE]} { set REG_MERGE 1 }
+if {!$REG_MERGE} {
+    set compile_enable_register_merging false
+}
+
 # compile_ultra needs a DC-Expert license. If the class pool is full, DC skips
 # it and still writes (meaningless, area 0) reports, so wait for one instead.
 while {[get_license DC-Expert] == 0} {
@@ -127,6 +138,19 @@ if {$CLOCK_GATING} {
     eval compile_ultra $RETIME_FLAG -timing_high_effort_script -gate_clock
 } else {
     eval compile_ultra $RETIME_FLAG -timing_high_effort_script
+}
+
+# INCREMENTAL=1 runs a second, incremental compile when the first one ends
+# with negative slack. It re-optimizes the mapped netlist around the
+# violating paths, at the same clock and constraints.
+if {![info exists INCREMENTAL]} { set INCREMENTAL 0 }
+if {$INCREMENTAL} {
+    set wns 0
+    catch { set wns [get_attribute [get_timing_paths -max_paths 1] slack] }
+    echo "Worst slack after first compile: $wns"
+    if {$wns != "" && $wns < 0} {
+        compile_ultra -incremental
+    }
 }
 
 

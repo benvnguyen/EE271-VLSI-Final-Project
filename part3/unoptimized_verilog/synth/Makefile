@@ -11,13 +11,17 @@ TARGET_AREA=150000; # Target Area (um^2)
 DESIGN_TARGET=top;  # Design Name
 CLOCK_GATING=0;     # 1 = let DC insert clock gating
 RETIME=1;           # 0 = none; 2 = PE multiplier pipeline only; 3 = all but acc/out regs
+REG_MERGE=1;        # 0 = keep each PE's copy of registers shared by all PEs
+INCREMENTAL=0;      # 1 = incremental compile if the first ends with negative slack
 
 SET_SYNTH_PARAMS = 	\
 			set DESIGN_TARGET  $(DESIGN_TARGET);  \
 			set CLK_PERIOD     $(CLK_PERIOD); 	  \
 			set TARGET_AREA    $(TARGET_AREA);	  \
 			set CLOCK_GATING   $(CLOCK_GATING);	  \
-			set RETIME         $(RETIME);
+			set RETIME         $(RETIME);		  \
+			set REG_MERGE      $(REG_MERGE);	  \
+			set INCREMENTAL    $(INCREMENTAL);
 
 
 DC_COMMAND_STRING = "$(SET_SYNTH_PARAMS) source -echo -verbose dc_synth.tcl"
