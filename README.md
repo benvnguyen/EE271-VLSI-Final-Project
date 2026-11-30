@@ -105,7 +105,7 @@ Run everything from inside `part3/`. `PE_COUNT` (default 16) sets the number of 
 
 | Step | Where | Command |
 |---|---|---|
-| All equivalence tests | `part3/equivalence_testing/` | `make test PE_COUNT=32 2>&1 | tee tests.log` |
+| All equivalence tests | `part3/equivalence_testing/` | `make test PE_COUNT=32 2>&1 \| tee tests.log` |
 | Synthesis of the final design (3–5 hours) | `part3/unoptimized_verilog/synth/` | `make synthesize CLK_PERIOD=1.33 PRE_PERIOD=1.20 RETIME=0 CLOCK_GATING=1 PE_COUNT=32 REG_MERGE=0 INCREMENTAL=1` |
 | Figure of merit | `part3/` | `python3 tools/fom.py --tests equivalence_testing/tests.log --synth unoptimized_verilog/synth` |
 
