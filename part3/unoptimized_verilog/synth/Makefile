@@ -12,7 +12,8 @@ DESIGN_TARGET=top;  # Design Name
 CLOCK_GATING=0;     # 1 = let DC insert clock gating
 RETIME=1;           # 0 = none; 2 = PE multiplier pipeline only; 3 = all but acc/out regs
 REG_MERGE=1;        # 0 = keep each PE's copy of registers shared by all PEs
-INCREMENTAL=0;      # 1 = incremental compile if the first ends with negative slack
+INCREMENTAL=0;      # 1 = up to 2 incremental compiles while slack is negative
+PRE_PERIOD=0;       # > 0: first compile at this period, then re-optimize at CLK_PERIOD
 
 SET_SYNTH_PARAMS = 	\
 			set DESIGN_TARGET  $(DESIGN_TARGET);  \
@@ -21,7 +22,8 @@ SET_SYNTH_PARAMS = 	\
 			set CLOCK_GATING   $(CLOCK_GATING);	  \
 			set RETIME         $(RETIME);		  \
 			set REG_MERGE      $(REG_MERGE);	  \
-			set INCREMENTAL    $(INCREMENTAL);
+			set INCREMENTAL    $(INCREMENTAL);	  \
+			set PRE_PERIOD     $(PRE_PERIOD);
 
 
 DC_COMMAND_STRING = "$(SET_SYNTH_PARAMS) source -echo -verbose dc_synth.tcl"
