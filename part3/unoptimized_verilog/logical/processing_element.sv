@@ -9,6 +9,7 @@ module processing_element(
     // Input Instruction
     input pe_inst_t     pe_inst,
     input logic         pe_inst_valid,
+    input logic [5:0]   pe_dec,      // {MAC 8/16/32, PASS 8/16/32}, from the controller
 
     // Input Operands
     input logic [`PE_INPUT_BITWIDTH-1:0] vector_input,
@@ -47,12 +48,9 @@ module processing_element(
     // =========================================================================
     // Stage A
     // =========================================================================
-    logic a_mac, a_pass, a_m8, a_m16, a_m32;
-    assign a_mac  = (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_MAC_VALUE);
-    assign a_pass = (pe_inst.opcode == `PE_MAC_OPCODE) && (pe_inst.value == `PE_PASS_VALUE);
-    assign a_m8   = (pe_inst.mode == `MODE_INT8);
-    assign a_m16  = (pe_inst.mode == `MODE_INT16);
-    assign a_m32  = !a_m8 && !a_m16;            // unused encoding 2'd3 acts as INT32
+    // Stage-A enables arrive already decoded and registered (controller).
+    logic mac8, mac16, mac32, pass8, pass16, pass32;
+    assign {mac8, mac16, mac32, pass8, pass16, pass32} = pe_dec;
 
     // POWER SAVING 1 of 2 (operand isolation, from #25): each mode's multiplier sees zeros
     // unless this cycle uses that mode, so the idle ones stop switching. In #25
@@ -60,12 +58,12 @@ module processing_element(
     // (FoM 4,110 -> 2,528), at the cost of +53% area.
     // One multiplier set per mode at true width, operands zeroed when idle.
     logic [31:0] a8, b8, a16, b16, a32, b32;
-    assign a8  = (a_mac && a_m8)  ? a : '0;
-    assign b8  = (a_mac && a_m8)  ? b : '0;
-    assign a16 = (a_mac && a_m16) ? a : '0;
-    assign b16 = (a_mac && a_m16) ? b : '0;
-    assign a32 = (a_mac && a_m32) ? a : '0;
-    assign b32 = (a_mac && a_m32) ? b : '0;
+    assign a8  = mac8  ? a : '0;
+    assign b8  = mac8  ? b : '0;
+    assign a16 = mac16 ? a : '0;
+    assign b16 = mac16 ? b : '0;
+    assign a32 = mac32 ? a : '0;
+    assign b32 = mac32 ? b : '0;
 
     // Each product lane is exactly as wide as its accumulator lane.
     logic [63:0] prod8, prod16, prod32;
@@ -82,16 +80,17 @@ module processing_element(
     // PASS: each input lane of a (the vector), sign-extended to its acc lane
     logic [63:0] pass_val;
     always_comb begin
-        if (a_m8)       pass_val = {{8{a[31]}}, a[31:24], {8{a[23]}}, a[23:16],
-                                    {8{a[15]}}, a[15:8],  {8{a[7]}},  a[7:0]};
-        else if (a_m16) pass_val = {{16{a[31]}}, a[31:16], {16{a[15]}}, a[15:0]};
-        else            pass_val = {{32{a[31]}}, a};
+        if (pass8)       pass_val = {{8{a[31]}}, a[31:24], {8{a[23]}}, a[23:16],
+                                     {8{a[15]}}, a[15:8],  {8{a[7]}},  a[7:0]};
+        else if (pass16) pass_val = {{16{a[31]}}, a[31:16], {16{a[15]}}, a[15:0]};
+        else if (pass32) pass_val = {{32{a[31]}}, a};
+        else             pass_val = '0;
     end
 
     // Inactive modes' products are exactly zero (zeroed operands), so an OR
     // picks the live one with less delay than a multiplexer.
     logic [63:0] opnd_d;
-    assign opnd_d = (a_pass ? pass_val : '0) | prod8 | prod16 | prod32;
+    assign opnd_d = pass_val | prod8 | prod16 | prod32;
 
     // Operand pipeline (retimable: no reset, no enable; the value is only
     // used when the matching instruction reaches stage B).
