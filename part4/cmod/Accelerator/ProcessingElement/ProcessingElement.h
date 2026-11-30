@@ -70,10 +70,15 @@ SC_MODULE(ProcessingElement)
                 lane = a;
             } else if (is_rnd && value != 0) {
                 // floor(lane / 2^s) plus a round-up decided by the s dropped bits.
-                NVUINTW(AW) mask = (NVUINTW(AW)(1) << value) - 1;
-                NVUINTW(AW) half = NVUINTW(AW)(1) << (value - 1);
-                NVUINTW(AW) rem = NVUINTW(AW)(lane) & mask;
-                NVINTW(AW) q = lane >> value;
+                // Done at the full 64-bit width: s can be up to 31, which is past
+                // an INT8 lane's 16 bits, and a mask or half built at lane width
+                // would overflow (every lane would round up to 1 instead of 0).
+                const int WIDE = spec::PE_ACCUMULATION_BITWIDTH;
+                NVINTW(WIDE) v = lane;
+                NVUINTW(WIDE) mask = (NVUINTW(WIDE)(1) << value) - 1;
+                NVUINTW(WIDE) half = NVUINTW(WIDE)(1) << (value - 1);
+                NVUINTW(WIDE) rem = NVUINTW(WIDE)(v) & mask;
+                NVINTW(WIDE) q = v >> value;
                 if (rem > half || (rem == half && q[0] == 1)) q = q + 1;
                 lane = q;
             }
