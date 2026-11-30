@@ -24,14 +24,14 @@ module processing_element(
     // START IMPLEMENTATION
 
     // Pipelined PE:
-    //   stage A (3 cycles, pe_mult): multiply, or prepare the PASS value. It
-    //            is a separate feed-forward module so synthesis can retime
-    //            the multiplier across those cycles (see pe_mult.sv).
+    //   stage A (4 cycles, pe_mult): multiply, or prepare the PASS value,
+    //            on a shared array of byte multipliers with registers at
+    //            fixed points (see pe_mult.sv).
     //   stage B (next cycle): apply the instruction to the accumulator or
     //            output register
-    // Instructions still take effect one per cycle and in order, three
+    // Instructions still take effect one per cycle and in order, four
     // cycles after the PE receives them; the controller delays WRITE to match
-    // (PE_LAT = 3 there).
+    // (PE_LAT = 4 there).
     //
     // Only the active mode/operation's logic is fed real values (the rest see
     // zeros and stop switching). Assumes the default widths (32-bit inputs,
@@ -43,31 +43,34 @@ module processing_element(
     wire [31:0] b = matrix_input;
 
     // =========================================================================
-    // Stage A (3 cycles): multiply or prepare the PASS value, in pe_mult
+    // Stage A (4 cycles): multiply or prepare the PASS value, in pe_mult
     // =========================================================================
     logic [63:0] opnd_q;
     pe_mult u_mult (
-        .clk (clk),
+        .clk  (clk),
+        .rst_n(rst_n),
         .a   (a),
         .b   (b),
         .dec (pe_dec),
         .opnd(opnd_q)
     );
 
-    // Instruction pipeline, three cycles to match pe_mult, kept in place
-    // (enables let clock gating idle it)
-    logic        exec1_q, exec2_q, exec_q;
-    pe_inst_t    inst1_q, inst2_q, inst_q;
+    // Instruction pipeline, four cycles to match pe_mult (enables let clock
+    // gating idle it)
+    logic        exec1_q, exec2_q, exec3_q, exec_q;
+    pe_inst_t    inst1_q, inst2_q, inst3_q, inst_q;
 
     always_ff @(posedge clk, negedge rst_n) begin
         if (rst_n == '0) begin
             exec1_q <= 1'b0;
             exec2_q <= 1'b0;
+            exec3_q <= 1'b0;
             exec_q  <= 1'b0;
         end else begin
             exec1_q <= pe_inst_valid;
             exec2_q <= exec1_q;
-            exec_q  <= exec2_q;
+            exec3_q <= exec2_q;
+            exec_q  <= exec3_q;
         end
     end
 
@@ -82,8 +85,13 @@ module processing_element(
     end
 
     always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == '0)  inst3_q <= '0;
+        else if (exec2_q) inst3_q <= inst2_q;
+    end
+
+    always_ff @(posedge clk, negedge rst_n) begin
         if (rst_n == '0)  inst_q <= '0;
-        else if (exec2_q) inst_q <= inst2_q;
+        else if (exec3_q) inst_q <= inst3_q;
     end
 
     // =========================================================================
@@ -151,46 +159,55 @@ module processing_element(
     // RND: divide each accumulator lane by 2^s, round to nearest, ties to
     // even, with rounders at each mode's true lane width (inputs zeroed unless
     // that mode is rounding).
-    // Per lane: q = floor(v / 2^s) via arithmetic shift; rem = the low s bits
-    // of v. rem above half -> q + 1; exactly half -> round q to even; below
-    // -> q. When s >= W, |v / 2^s| <= 1/2 and the only tie (-1/2) rounds to
-    // the even value 0, so the result is 0; handling that separately keeps
-    // every other intermediate within W bits (only 16-bit lanes reach it).
+    // Per lane: q = floor(v / 2^s) via arithmetic shift. The bits shifted out
+    // decide the rounding: the guard bit g = v[s-1] (worth exactly half) and
+    // the sticky bit = OR of the bits below it. Round up when above half
+    // (g and sticky) or at exactly half when q is odd (g, no sticky, q[0]),
+    // i.e. q + (g & (sticky | q[0])). This needs no wide comparator, which
+    // keeps the rounder short on the accumulator's one-cycle loop.
+    // When s >= W, |v / 2^s| <= 1/2 and the only tie (-1/2) rounds to the
+    // even value 0, so the result is 0 (only 16-bit lanes reach it).
     function automatic logic [15:0] rnd16(input logic [15:0] v, input logic [4:0] s);
         logic signed [15:0] q;
-        logic        [15:0] rem, half;
-        q    = $signed(v) >>> s;
-        rem  = v & ((16'd1 << s) - 16'd1);
-        half = 16'd1 << (s - 5'd1);
-        if (s == '0)          rnd16 = v;
-        else if (s >= 5'd16)  rnd16 = '0;
-        else if (rem > half)  rnd16 = q + 16'd1;
-        else if (rem == half) rnd16 = q + {15'd0, q[0]};
-        else                  rnd16 = q;
+        logic               g, sticky;
+        q      = $signed(v) >>> s;
+        g      = 1'b0;
+        sticky = 1'b0;
+        if (s != '0 && s < 5'd16) begin
+            g      = v[s - 5'd1];
+            sticky = |(v & ((16'd1 << (s - 5'd1)) - 16'd1));
+        end
+        if (s == '0)         rnd16 = v;
+        else if (s >= 5'd16) rnd16 = '0;
+        else                 rnd16 = q + {15'd0, g & (sticky | q[0])};
     endfunction
 
     function automatic logic [31:0] rnd32(input logic [31:0] v, input logic [4:0] s);
         logic signed [31:0] q;
-        logic        [31:0] rem, half;
-        q    = $signed(v) >>> s;
-        rem  = v & ((32'd1 << s) - 32'd1);
-        half = 32'd1 << (s - 5'd1);
-        if (s == '0)          rnd32 = v;
-        else if (rem > half)  rnd32 = q + 32'd1;
-        else if (rem == half) rnd32 = q + {31'd0, q[0]};
-        else                  rnd32 = q;
+        logic               g, sticky;
+        q      = $signed(v) >>> s;
+        g      = 1'b0;
+        sticky = 1'b0;
+        if (s != '0) begin
+            g      = v[s - 5'd1];
+            sticky = |(v & ((32'd1 << (s - 5'd1)) - 32'd1));
+        end
+        if (s == '0) rnd32 = v;
+        else         rnd32 = q + {31'd0, g & (sticky | q[0])};
     endfunction
 
     function automatic logic [63:0] rnd64(input logic [63:0] v, input logic [4:0] s);
         logic signed [63:0] q;
-        logic        [63:0] rem, half;
-        q    = $signed(v) >>> s;
-        rem  = v & ((64'd1 << s) - 64'd1);
-        half = 64'd1 << (s - 5'd1);
-        if (s == '0)          rnd64 = v;
-        else if (rem > half)  rnd64 = q + 64'd1;
-        else if (rem == half) rnd64 = q + {63'd0, q[0]};
-        else                  rnd64 = q;
+        logic               g, sticky;
+        q      = $signed(v) >>> s;
+        g      = 1'b0;
+        sticky = 1'b0;
+        if (s != '0) begin
+            g      = v[s - 5'd1];
+            sticky = |(v & ((64'd1 << (s - 5'd1)) - 64'd1));
+        end
+        if (s == '0) rnd64 = v;
+        else         rnd64 = q + {63'd0, g & (sticky | q[0])};
     endfunction
 
     // POWER SAVING 1 of 2, continued: the rounders see zeros except during an
