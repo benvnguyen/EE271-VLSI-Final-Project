@@ -32,25 +32,31 @@ module controller(
     //
     // Each instruction runs Count + 1 times, and a new run starts every cycle.
     // Every run keeps the Python reference order (READ, then the PEs, then
-    // WRITE) by spreading it over a short pipeline:
+    // WRITE) by spreading it over a pipeline:
     //   stage 1 (issue): send the run's READ (or NOP) to the buffer
     //   stage 2:         the PEs take the run, using the data that READ
-    //                    returned one cycle later (PE stage A)
-    //   stage 3:         the PEs apply it to their registers (PE stage B)
-    //   stage 4:         only for WRITE runs, store the PE outputs in MEM2
-    // While run k is in stage 2, run k+1 is already reading, so a MAC over N
-    // columns takes about N cycles instead of 2N.
+    //                    returned one cycle later
+    //   next PE_LAT stages: the run moves through the PE's pipeline; its
+    //                    registers show the result after the last of these
+    //   write stage:     only for WRITE runs, store the PE outputs in MEM2
+    // While run k is inside the PEs, later runs are already reading, so a MAC
+    // over N columns takes about N cycles instead of 2N.
     //
-    // The buffer has one instruction port, so a stage-4 WRITE takes it and
-    // stage 1 waits that cycle (once per row group). The next instruction is
-    // fetched on the last run's cycle, so there is no idle cycle between
-    // instructions.
+    // The buffer has one instruction port, so a WRITE in the write stage
+    // takes it and stage 1 waits that cycle (once per row group). The next
+    // instruction is fetched on the last run's cycle, so there is no idle
+    // cycle between instructions.
     //
     // The testbench ends the run one cycle after the last instruction starts
     // and both valid outputs go low, so a cycle with nothing valid would end
-    // it early. Stage 1 therefore always raises buf_inst_valid when it issues
-    // (a WRITE run's stage-1 slot is sent as a buffer NOP), and stages 2-4
-    // keep a valid high (stage 3 with a buffer NOP) until the pipeline drains.
+    // it early. Stage 1 always raises buf_inst_valid when it issues (a WRITE
+    // run's stage-1 slot is sent as a buffer NOP), and the later stages keep a
+    // valid high (a buffer NOP while the PEs drain) until the pipeline is empty.
+
+    // Cycles between the PEs taking an instruction and their registers
+    // showing its result; must match processing_element.sv.
+    localparam int PE_LAT = 2;
+
     instruction_t                               inst_q;
     logic [`CONTROLLER_COUNT_BITWIDTH-1:0]      runs_done_q;
     logic [`BUF_MEMA_OFFSET_BITWIDTH-1:0]       mema_offset_q;
@@ -61,18 +67,18 @@ module controller(
     pe_inst_t  s2_pe_inst;
     buf_inst_t s2_write_inst;
 
-    // Stage 3: the run the PEs apply this cycle
-    logic      s3_valid, s3_is_write;
-    buf_inst_t s3_write_inst;
+    // The runs inside the PE pipeline (index PE_LAT-1 = result visible next)
+    logic      [PE_LAT-1:0] pe_valid, pe_is_write;
+    buf_inst_t              pe_write_inst [PE_LAT];
 
-    // Stage 4: a WRITE waiting for the buffer port
-    logic      s4_valid;
-    buf_inst_t s4_write_inst;
+    // Write stage: a WRITE waiting for the buffer port
+    logic      wr_valid;
+    buf_inst_t wr_inst;
 
     logic is_write, last_run, can_issue;
     assign is_write  = (inst_q.buf_instruction.opcode == `BUF_WRITE);
     assign last_run  = (runs_done_q == inst_q.count);
-    assign can_issue = (state == EXECUTING) && !s4_valid;
+    assign can_issue = (state == EXECUTING) && !wr_valid;
 
     // The run being issued, with this run's offsets
     buf_inst_t run_inst;
@@ -130,21 +136,26 @@ module controller(
             s2_is_write   <= 1'b0;
             s2_pe_inst    <= '0;
             s2_write_inst <= '0;
-            s3_valid      <= 1'b0;
-            s3_is_write   <= 1'b0;
-            s3_write_inst <= '0;
-            s4_valid      <= 1'b0;
-            s4_write_inst <= '0;
+            pe_valid      <= '0;
+            pe_is_write   <= '0;
+            for (int k = 0; k < PE_LAT; k++) pe_write_inst[k] <= '0;
+            wr_valid      <= 1'b0;
+            wr_inst       <= '0;
         end else begin
-            s2_valid      <= can_issue;
-            s2_is_write   <= is_write;
-            s2_pe_inst    <= inst_q.pe_instruction;
-            s2_write_inst <= run_inst;
-            s3_valid      <= s2_valid;
-            s3_is_write   <= s2_is_write;
-            s3_write_inst <= s2_write_inst;
-            s4_valid      <= s3_valid && s3_is_write;
-            s4_write_inst <= s3_write_inst;
+            s2_valid         <= can_issue;
+            s2_is_write      <= is_write;
+            s2_pe_inst       <= inst_q.pe_instruction;
+            s2_write_inst    <= run_inst;
+            pe_valid[0]      <= s2_valid;
+            pe_is_write[0]   <= s2_is_write;
+            pe_write_inst[0] <= s2_write_inst;
+            for (int k = 1; k < PE_LAT; k++) begin
+                pe_valid[k]      <= pe_valid[k-1];
+                pe_is_write[k]   <= pe_is_write[k-1];
+                pe_write_inst[k] <= pe_write_inst[k-1];
+            end
+            wr_valid <= pe_valid[PE_LAT-1] && pe_is_write[PE_LAT-1];
+            wr_inst  <= pe_write_inst[PE_LAT-1];
         end
     end
 
@@ -155,13 +166,13 @@ module controller(
     // the port, and can_issue holds stage 1 back for that cycle. One stall per
     // output row, far cheaper than the cycle saved on every run.
     always_comb begin
-        if (s4_valid) begin
-            buf_inst       = s4_write_inst;
+        if (wr_valid) begin
+            buf_inst       = wr_inst;
             buf_inst_valid = 1'b1;
         end else begin
             buf_inst       = run_inst;
             if (is_write || !can_issue) buf_inst.opcode = `BUF_NOP;
-            buf_inst_valid = can_issue || s3_valid;
+            buf_inst_valid = can_issue || (|pe_valid);
         end
     end
 

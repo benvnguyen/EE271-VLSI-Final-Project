@@ -22,13 +22,18 @@ module processing_element(
 
     // START IMPLEMENTATION
 
-    // Two-stage PE, so the clock can be about twice as fast:
-    //   stage A (the cycle pe_inst_valid is 1): multiply, or prepare the PASS
-    //            value, and register it with the instruction
-    //   stage B (the next cycle): apply the instruction to the accumulator or
-    //            output register
-    // Instructions still take effect one per cycle and in order, just one
-    // cycle later; the controller delays WRITE by that cycle to match.
+    // Three-stage PE, so the clock can be about twice as fast:
+    //   stage A  (the cycle pe_inst_valid is 1): multiply, or prepare the PASS
+    //            value; the result goes into a two-register pipeline
+    //   stage A2 (next cycle): the multiply keeps going. The two pipeline
+    //            registers (mpipe1_q, mpipe2_q) have no reset or enable so
+    //            synthesis retiming can slide them back into the multiplier
+    //            and split it evenly; every other register is kept in place
+    //            (dc_synth.tcl, RETIME=2).
+    //   stage B  (the cycle after): apply the instruction to the accumulator
+    //            or output register
+    // Instructions still take effect one per cycle and in order, two cycles
+    // later; the controller delays WRITE to match (PE_LAT = 2 there).
     //
     // Only the active mode/operation's logic is fed real values (the rest see
     // zeros and stop switching). Assumes the default widths (32-bit inputs,
@@ -83,28 +88,42 @@ module processing_element(
         else            pass_val = {{32{a[31]}}, a};
     end
 
+    // Inactive modes' products are exactly zero (zeroed operands), so an OR
+    // picks the live one with less delay than a multiplexer.
     logic [63:0] opnd_d;
-    assign opnd_d = a_pass ? pass_val : (a_m8 ? prod8 : (a_m16 ? prod16 : prod32));
+    assign opnd_d = (a_pass ? pass_val : '0) | prod8 | prod16 | prod32;
 
-    // Stage A -> B registers. The operand only loads for MAC/PASS, so clock
-    // gating can leave it off for every other instruction.
-    logic        exec_q;
-    pe_inst_t    inst_q;
-    logic [63:0] opnd_q;
+    // Operand pipeline (retimable: no reset, no enable; the value is only
+    // used when the matching instruction reaches stage B).
+    logic [63:0] mpipe1_q, mpipe2_q, opnd_q;
+    always_ff @(posedge clk) begin
+        mpipe1_q <= opnd_d;
+        mpipe2_q <= mpipe1_q;
+    end
+    assign opnd_q = mpipe2_q;
+
+    // Instruction pipeline, kept in place (enables let clock gating idle it)
+    logic        exec1_q, exec_q;
+    pe_inst_t    inst1_q, inst_q;
 
     always_ff @(posedge clk, negedge rst_n) begin
-        if (rst_n == '0) exec_q <= 1'b0;
-        else             exec_q <= pe_inst_valid;
+        if (rst_n == '0) begin
+            exec1_q <= 1'b0;
+            exec_q  <= 1'b0;
+        end else begin
+            exec1_q <= pe_inst_valid;
+            exec_q  <= exec1_q;
+        end
     end
 
     always_ff @(posedge clk, negedge rst_n) begin
-        if (rst_n == '0)        inst_q <= '0;
-        else if (pe_inst_valid) inst_q <= pe_inst;
+        if (rst_n == '0)        inst1_q <= '0;
+        else if (pe_inst_valid) inst1_q <= pe_inst;
     end
 
     always_ff @(posedge clk, negedge rst_n) begin
-        if (rst_n == '0)                              opnd_q <= '0;
-        else if (pe_inst_valid && (a_mac || a_pass))  opnd_q <= opnd_d;
+        if (rst_n == '0)  inst_q <= '0;
+        else if (exec1_q) inst_q <= inst1_q;
     end
 
     // =========================================================================
