@@ -70,7 +70,18 @@ set_dont_touch_network $RST
 ##########################################
 # Synthesize Design (Optimize for Timing)
 ##########################################
-set_optimize_registers true -design ${DESIGN_TARGET}
+# Register retiming (RETIME=1, default) lets DC move flops to meet timing, but
+# moving a flop past a point where its signal fans out duplicates it once per
+# branch (Run A: PE registers grew 5.7x). RETIME=0 keeps exactly the flops in
+# the RTL, for designs that are already pipelined by hand.
+if {![info exists RETIME]} { set RETIME 1 }
+if {$RETIME} {
+    set_optimize_registers true -design ${DESIGN_TARGET}
+    set RETIME_FLAG "-retime"
+} else {
+    set_optimize_registers false -design ${DESIGN_TARGET}
+    set RETIME_FLAG ""
+}
 
 # compile_ultra needs a DC-Expert license. If the class pool is full, DC skips
 # it and still writes (meaningless, area 0) reports, so wait for one instead.
@@ -89,9 +100,9 @@ if {![info exists CLOCK_GATING]} { set CLOCK_GATING 0 }
 if {$CLOCK_GATING} {
     set_clock_gating_style -sequential_cell latch -positive_edge_logic {integrated} \
         -control_point before -minimum_bitwidth 4
-    compile_ultra -retime -timing_high_effort_script -gate_clock
+    eval compile_ultra $RETIME_FLAG -timing_high_effort_script -gate_clock
 } else {
-    compile_ultra -retime -timing_high_effort_script
+    eval compile_ultra $RETIME_FLAG -timing_high_effort_script
 }
 
 

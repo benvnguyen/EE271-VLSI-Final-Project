@@ -1,17 +1,19 @@
 .PHONY: int8_test int16_test int32_test instruction_test test debug clean
 
 # Default Variables
+PE_COUNT ?= 16
+
 TB_NAME:=top
 TIMEOUT:=10000000
 VERILOG_DIR=unoptimized_verilog
 OUTPUT_FILE=result.bits
 
 # Compiler Defines
-CC=ivd-cc
+CC=ivd-cc --pe_count $(PE_COUNT)
 MG=ivd-mg
 AS=ivd-as
-VG=ivd-gv
-SIM=ivd-sim
+VG=ivd-gv --pe_count $(PE_COUNT)
+SIM=ivd-sim --pe_count $(PE_COUNT)
 SW_DIR=software
 
 # VCS Compile Options
