@@ -117,6 +117,8 @@ module processing_element(
     logic [63:0] acc_q;
     logic [31:0] out_q;
 
+    // POWER SAVING 1 of 2 (operand isolation, from #25): each mode's adders see zeros
+    // unless this cycle is a MAC in that mode, so the idle ones stop switching.
     // MAC: add the registered product to each accumulator lane (each lane
     // wraps at its own width). One adder set per mode, inputs zeroed when idle.
     logic [63:0] acc8, acc16, acc32, op8, op16, op32;
@@ -215,6 +217,8 @@ module processing_element(
         else         rnd64 = q + {63'd0, g & (sticky | q[0])};
     endfunction
 
+    // POWER SAVING 1 of 2, continued: the rounders see zeros except during an
+    // RND in their own mode, so they stay quiet through every MAC.
     logic [63:0] rnd_in8, rnd_in16, rnd_in32, rnd_val;
     logic [4:0]  shift;
     assign rnd_in8  = (is_rnd && m8)  ? acc_q : '0;
@@ -229,6 +233,10 @@ module processing_element(
         else          rnd_val = rnd64(rnd_in32, shift);
     end
 
+    // POWER SAVING 2 of 2 (clock gating, from #25): these write enables are what
+    // CLOCK_GATING=1 in dc_synth.tcl turns into clock-gate cells, so a register
+    // gets no clock on cycles it isn't written. In #25 this cut power
+    // 18.84 -> 15.96 mW and area by 13% (FoM 2,528 -> 1,861).
     // Accumulator and output registers, each with its own enable so clock
     // gating keeps them off when not written (the output register only
     // changes on OUT/CLR). NOP and unused encodings write neither.
