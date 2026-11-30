@@ -26,6 +26,8 @@ module pe_mult (
     logic mac8, mac16, mac32, pass8, pass16, pass32;
     assign {mac8, mac16, mac32, pass8, pass16, pass32} = dec;
 
+    // POWER SAVING 1 of 2 (operand isolation, from #25): each mode's multiplier sees zeros
+    // unless this cycle uses that mode, so the idle ones stop switching.
     // One multiplier set per mode at true width, operands zeroed when idle so
     // only the active mode's multiplier switches.
     logic [31:0] a8, b8, a16, b16, a32, b32;
