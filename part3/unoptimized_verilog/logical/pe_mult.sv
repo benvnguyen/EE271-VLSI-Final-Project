@@ -44,6 +44,12 @@ module pe_mult (
     logic [31:0] ra, rb;
     logic [5:0]  dec0, dec1, dec2, dec3;
 
+    function automatic logic top_byte(input int i, input logic is8, input logic is16);
+        if (is8)       top_byte = 1'b1;
+        else if (is16) top_byte = (i % 2) == 1;
+        else           top_byte = (i == 3);
+    endfunction
+
     logic [31:0] b_in;
     always_comb begin
         if      (dec[2]) b_in = 32'h0101_0101;     // PASS INT8:  1 in every byte lane
@@ -51,6 +57,30 @@ module pe_mult (
         else if (dec[0]) b_in = 32'h0000_0001;     // PASS INT32
         else             b_in = b;
     end
+
+    // PIPELINING: the mode-dependent operand controls are decoded here, in
+    // S0, and registered with the operands. S0 has slack to spare, while S1
+    // (the byte multipliers) held the design's worst path: decoding the mode
+    // from dec0 at the start of S1 put an OR, the lane/sign selection and the
+    // sign AND in front of every multiplier. Now S1 starts from registers.
+    //   sa/sb: the 9th (sign) bit of each byte; set only for a lane's top byte
+    //   en16:  enable for products of two different bytes in the same 16-bit
+    //          half (INT16 and INT32)
+    //   en32:  enable for products across the two halves (INT32 only)
+    // Products of a byte with the same-position byte (i == j) are used in
+    // every mode, so they need no enable.
+    logic       d8, d16;
+    logic [3:0] sa_d, sb_d;
+    assign d8  = dec[5] | dec[2];
+    assign d16 = dec[4] | dec[1];
+    always_comb begin
+        for (int i = 0; i < 4; i++) begin
+            sa_d[i] = top_byte(i, d8, d16) & a[8*i+7];
+            sb_d[i] = top_byte(i, d8, d16) & b_in[8*i+7];
+        end
+    end
+    logic [3:0] sa, sb;
+    logic       en16, en32;
 
     always_ff @(posedge clk, negedge rst_n) begin
         if (rst_n == '0) begin
@@ -70,26 +100,22 @@ module pe_mult (
         if (|dec) begin
             ra   <= a;
             rb   <= b_in;
+            sa   <= sa_d;
+            sb   <= sb_d;
+            en16 <= ~d8;
+            en32 <= ~d8 & ~d16;
             dec0 <= dec;
         end
     end
 
     // ---------------------------------------------------------------- S1
-    logic m8, m16, m32;
-    assign m8  = dec0[5] | dec0[2];
-    assign m16 = dec0[4] | dec0[1];
-    assign m32 = dec0[3] | dec0[0];
-
-    function automatic logic top_byte(input int i, input logic is8, input logic is16);
-        if (is8)       top_byte = 1'b1;
-        else if (is16) top_byte = (i % 2) == 1;
-        else           top_byte = (i == 3);
-    endfunction
-
-    function automatic logic in_lane(input int i, input int j, input logic is8, input logic is16);
-        if (is8)       in_lane = (i == j);
-        else if (is16) in_lane = (i / 2) == (j / 2);
-        else           in_lane = 1'b1;
+    // Whether product (i, j) is inside a lane of the active mode (INT8:
+    // i == j; INT16: i and j in the same half; INT32: all sixteen), from the
+    // enables registered in S0.
+    function automatic logic in_lane(input int i, input int j, input logic e16, input logic e32);
+        if (i == j)                  in_lane = 1'b1;
+        else if ((i / 2) == (j / 2)) in_lane = e16;
+        else                         in_lane = e32;
     endfunction
 
     logic signed [8:0]  ea [4][4];
@@ -100,9 +126,9 @@ module pe_mult (
     always_comb begin
         for (int i = 0; i < 4; i++) begin
             for (int j = 0; j < 4; j++) begin
-                if (in_lane(i, j, m8, m16)) begin
-                    ea[i][j] = $signed({top_byte(i, m8, m16) & ra[8*i+7], ra[8*i +: 8]});
-                    eb[i][j] = $signed({top_byte(j, m8, m16) & rb[8*j+7], rb[8*j +: 8]});
+                if (in_lane(i, j, en16, en32)) begin
+                    ea[i][j] = $signed({sa[i], ra[8*i +: 8]});
+                    eb[i][j] = $signed({sb[j], rb[8*j +: 8]});
                 end else begin
                     ea[i][j] = 9'sd0;
                     eb[i][j] = 9'sd0;
