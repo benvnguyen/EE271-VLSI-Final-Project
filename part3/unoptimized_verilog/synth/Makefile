@@ -14,6 +14,8 @@ RETIME=1;           # 0 = none; 2 = PE multiplier pipeline only; 3 = all but acc
 REG_MERGE=1;        # 0 = keep each PE's copy of registers shared by all PEs
 INCREMENTAL=0;      # 1 = up to 2 incremental compiles while slack is negative
 PRE_PERIOD=0;       # > 0: first compile at this period, then re-optimize at CLK_PERIOD
+BOTTOM_UP=0;        # 1 = compile one PE alone first, then the top level with the PEs fixed
+PE_IN_BUDGET=0.4;   # BOTTOM_UP only: share of the cycle reserved for top-level paths into a PE
 
 SET_SYNTH_PARAMS = 	\
 			set DESIGN_TARGET  $(DESIGN_TARGET);  \
@@ -23,7 +25,9 @@ SET_SYNTH_PARAMS = 	\
 			set RETIME         $(RETIME);		  \
 			set REG_MERGE      $(REG_MERGE);	  \
 			set INCREMENTAL    $(INCREMENTAL);	  \
-			set PRE_PERIOD     $(PRE_PERIOD);
+			set PRE_PERIOD     $(PRE_PERIOD);	  \
+			set BOTTOM_UP      $(BOTTOM_UP);	  \
+			set PE_IN_BUDGET   $(PE_IN_BUDGET);
 
 
 DC_COMMAND_STRING = "$(SET_SYNTH_PARAMS) source -echo -verbose dc_synth.tcl"

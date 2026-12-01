@@ -146,10 +146,50 @@ if {![info exists CLOCK_GATING]} { set CLOCK_GATING 0 }
 if {$CLOCK_GATING} {
     set_clock_gating_style -sequential_cell latch -positive_edge_logic {integrated} \
         -control_point before -minimum_bitwidth 4
-    eval compile_ultra $RETIME_FLAG -timing_high_effort_script -gate_clock
+    set GATE_FLAG "-gate_clock"
 } else {
-    eval compile_ultra $RETIME_FLAG -timing_high_effort_script
+    set GATE_FLAG ""
 }
+
+# BOTTOM_UP=1: compile one processing_element by itself first, then keep it
+# fixed (dont_touch) while the top-level compile handles the controller,
+# buffer and wiring. All PE instances share that one compiled PE. Both
+# compiles use the same CLK_PERIOD: the clock is never tightened.
+#
+# Why: a flat compile of 32 PEs has always landed 0.10-0.27 ns over its target,
+# with the worst path inside a PE's multiplier. Compiling one PE alone gives DC
+# a much smaller problem for those paths.
+#
+# The PE's boundary is nearly register to register: its output is the out_q
+# register, and every input passes through at most a small mux before a
+# register. PE_IN_BUDGET (default 0.4) is the share of the cycle left for the
+# top-level paths that reach a PE input (the broadcast buffer tree to all
+# PEs); it only shapes the PE compile. The reported timing comes from the
+# full design at the top level with the given constraints, so a budget that
+# was too generous shows up as a violation there instead of hiding it.
+if {![info exists BOTTOM_UP]} { set BOTTOM_UP 0 }
+if {![info exists PE_IN_BUDGET]} { set PE_IN_BUDGET 0.4 }
+if {$BOTTOM_UP} {
+    # The PE has no parameters, so every instance elaborates to this one design.
+    set PE_DESIGN processing_element
+    echo "Bottom-up: compiling $PE_DESIGN on its own at $CLK_PERIOD ns"
+    current_design $PE_DESIGN
+    create_clock $CLK -period $CLK_PERIOD
+    set_wire_load_model -name 1K_hvratio_1_4
+    set_wire_load_mode top
+    set pe_inputs [remove_from_collection [remove_from_collection [all_inputs] [get_port $CLK]] [get_port $RST]]
+    set_driving_cell -lib_cell "INV_X1" -pin "ZN" $pe_inputs
+    set_input_delay -clock $CLK [ expr $CLK_PERIOD*$PE_IN_BUDGET ] $pe_inputs
+    set_output_delay -clock $CLK 0 [all_outputs]
+    set_drive 0 $RST
+    set_dont_touch_network $RST
+    eval compile_ultra -timing_high_effort_script $GATE_FLAG
+    current_design ${DESIGN_TARGET}
+    link
+    set_dont_touch [get_cells -hierarchical -filter "ref_name==$PE_DESIGN"]
+}
+
+eval compile_ultra $RETIME_FLAG -timing_high_effort_script $GATE_FLAG
 
 # Final compile at CLK_PERIOD (only when PRE_PERIOD > 0).
 # A compile at a period close to what the design can reach has, in every run
