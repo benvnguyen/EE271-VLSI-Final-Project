@@ -217,6 +217,12 @@ proc worst_slack {} {
 }
 if {![info exists INCREMENTAL]} { set INCREMENTAL 0 }
 if {$INCREMENTAL} {
+    # With BOTTOM_UP the PEs are still dont_touch, so these passes could not
+    # fix a path inside a PE (where a small miss is most likely). Release them
+    # so DC can fix paths anywhere; the clock and constraints stay the same.
+    if {$BOTTOM_UP && [worst_slack] < 0} {
+        set_dont_touch [get_cells -hierarchical -filter "ref_name==$PE_DESIGN"] false
+    }
     for {set pass 1} {$pass <= 2} {incr pass} {
         set wns [worst_slack]
         echo "Worst slack before incremental pass $pass: $wns"
