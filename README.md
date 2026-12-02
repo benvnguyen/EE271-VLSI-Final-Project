@@ -6,7 +6,7 @@ A SIMD (single instruction, multiple data) accelerator that computes matrix × v
 |---|---|---|
 | 1 | [`part1/`](part1/) | Python simulator of the accelerator |
 | 2 | [`part2/`](part2/) | The same design in Verilog, checked against the simulator and synthesized |
-| 3 | [`part3/`](part3/) | Optimizing the Verilog's power, performance and area: figure of merit 4,110 → **85.5** |
+| 3 | [`part3/`](part3/) | Optimizing the Verilog's power, performance and area: figure of merit 4,110 → **95.2** |
 | 4 | [`part4/`](part4/) | Optional: the accelerator rewritten in SystemC and turned into Verilog with Catapult HLS |
 
 Each part is self-contained: run its commands from inside its own folder.
@@ -77,13 +77,13 @@ The assignment spec is in [`part3/docs/project/part3.md`](part3/docs/project/par
 FoM = (total test time in ns)^2.3 × area (µm²) × (switching + leakage power, mW) × 10^-15
 ```
 
-Our final design scores **85.5**, down from 4,110 for the Part 2 design (full credit is 100 or less): 32 PEs, 1.33 ns clock with timing met, 531,268 µm², 22.53 mW, and 14,468 cycles across the three equivalence tests.
+Our final design scores **95.2**, down from 4,110 for the Part 2 design (full credit is 100 or less): 32 PEs, 1.38 ns clock with timing met, 545,400 µm², 22.44 mW, and 14,468 cycles across the three equivalence tests.
 
 ![How the Part 3 design works: the pipelined controller, 32 PEs and the buffer; inside one PE, the five-stage byte-product multiplier and the apply stage; and the final result](part3/docs/diagrams/design-overview.svg)
 
 ### What changed, step by step
 
-Each step was its own pull request (#24–#32). The time term is raised to the 2.3 power, so most of the gain came from fewer cycles and a faster clock.
+Each step was its own pull request (#24–#32, then #45 and #46). The time term is raised to the 2.3 power, so most of the gain came from fewer cycles and a faster clock.
 
 | Step | PR | Effect |
 |---|---|---|
@@ -95,7 +95,10 @@ Each step was its own pull request (#24–#32). The time term is raised to the 2
 | Decode the instruction once in the controller, not in every PE | #29 | About 0.5 ns off the first stage |
 | Move the multiplier into its own loop-free module | #30 | Retiming works; worst path 1.93 → 1.45 ns |
 | Build the multiplier from byte products with fixed stages | #31 | Worst path 1.20 ns |
-| Split the final add, use 32 PEs, and add the settings that close timing | #32 | 1.33 ns met, **FoM 85.5** |
+| Split the final add, use 32 PEs, and add synthesis settings for timing | #32 | 32 PEs, 14,468 cycles |
+| Compile one PE by itself, then the rest of the design, both at the reported clock | #45, #46 | 1.38 ns met, **FoM 95.2** |
+
+We first reached 85.5 at 1.33 ns with a compile that ran at 1.20 ns before re-optimizing at 1.33 ns. Course staff later said timing has to be met by synthesizing at the same clock used in the FoM, and that compiling at a tighter clock first isn't fair to other groups (Ed #320 and #345). A single compile of the whole design always landed 0.10–0.25 ns over its target, so we switched to a bottom-up compile, which staff allowed (Ed #336). Every compile in the final run uses 1.38 ns. We also tried shortening the multiplier's first stage (#47): it met 1.33 ns, but the extra area and power made the FoM 108.5, so it isn't used.
 
 Two diagrams explain the trickiest steps: [the controller pipeline (#26)](part3/docs/diagrams/controller-pipeline.svg) and [the byte-product multiplier (#31)](part3/docs/diagrams/byte-multiplier.svg).
 
@@ -106,7 +109,7 @@ Run everything from inside `part3/`. `PE_COUNT` (default 16) sets the number of 
 | Step | Where | Command |
 |---|---|---|
 | All equivalence tests | `part3/equivalence_testing/` | `make test PE_COUNT=32 2>&1 \| tee tests.log` |
-| Synthesis of the final design (3–5 hours) | `part3/unoptimized_verilog/synth/` | `make synthesize CLK_PERIOD=1.33 PRE_PERIOD=1.20 RETIME=0 CLOCK_GATING=1 PE_COUNT=32 REG_MERGE=0 INCREMENTAL=1` |
+| Synthesis of the final design (30 minutes to a few hours, depending on load) | `part3/unoptimized_verilog/synth/` | `make synthesize CLK_PERIOD=1.38 BOTTOM_UP=1 RETIME=0 CLOCK_GATING=1 PE_COUNT=32 REG_MERGE=0 INCREMENTAL=1` |
 | Figure of merit | `part3/` | `python3 tools/fom.py --tests equivalence_testing/tests.log --synth unoptimized_verilog/synth` |
 
 The synthesis defaults are not the final settings, so pass every option shown. `fom.py` reads the clock period from the synthesis run and flags a run that can't count: no license, zero area, or timing missed.
