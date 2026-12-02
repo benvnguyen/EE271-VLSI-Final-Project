@@ -134,14 +134,14 @@
   <!-- ================= Panel 3: result ================= -->
   <rect class="panel" x="16" y="618" width="968" height="126" rx="8"/>
   <circle cx="40" cy="642" r="11" fill="#1f2328"/><text class="badge" x="40" y="647">3</text>
-  <text class="h2" x="58" y="647">Result (Run R)</text>
-  <text class="big" x="58" y="700">FoM 85.5</text>
+  <text class="h2" x="58" y="647">Result (bottom-up compile at 1.38 ns)</text>
+  <text class="big" x="58" y="700">FoM 95.2</text>
   <text class="tm" x="58" y="724">down from 4,110 · full credit ≤ 100</text>
   <g>
-    <text class="m" x="300" y="680">clock       1.33 ns, slack MET 0.0000</text>
+    <text class="m" x="300" y="680">clock       1.38 ns, slack MET +0.0002</text>
     <text class="m" x="300" y="700">cycles      8,236 / 4,140 / 2,092 = 14,468</text>
-    <text class="m" x="300" y="720">area        531,268 µm²</text>
-    <text class="m" x="650" y="680">power       11.26 + 11.26 mW</text>
+    <text class="m" x="300" y="720">area        545,400 µm²</text>
+    <text class="m" x="650" y="680">power       11.10 + 11.35 mW</text>
     <text class="m" x="650" y="700">PEs         32</text>
     <text class="m" x="650" y="720">tests       all 24 pass</text>
   </g>
