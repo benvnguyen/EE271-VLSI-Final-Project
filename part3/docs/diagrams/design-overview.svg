@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760" font-family="-apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+    <style>
+      .h1 { font-size: 22px; font-weight: 700; fill: #1f2328; }
+      .sub { font-size: 14px; fill: #59636e; }
+      .h2 { font-size: 16px; font-weight: 700; fill: #1f2328; }
+      .t { font-size: 13px; fill: #1f2328; }
+      .tm { font-size: 12px; fill: #59636e; }
+      .tc { font-size: 13px; fill: #1f2328; text-anchor: middle; }
+      .tmc { font-size: 12px; fill: #59636e; text-anchor: middle; }
+      .bc { font-size: 14px; font-weight: 700; fill: #1f2328; text-anchor: middle; }
+      .lab { font-size: 11px; font-weight: 700; fill: #59636e; font-family: 'SF Mono', Menlo, Consolas, monospace; text-anchor: middle; }
+      .pr { font-size: 11px; font-weight: 700; fill: #8250df; font-family: 'SF Mono', Menlo, Consolas, monospace; }
+      .prc { font-size: 11px; font-weight: 700; fill: #8250df; font-family: 'SF Mono', Menlo, Consolas, monospace; text-anchor: middle; }
+      .m { font-size: 12px; fill: #1f2328; font-family: 'SF Mono', Menlo, Consolas, monospace; }
+      .big { font-size: 26px; font-weight: 700; fill: #1a7f37; }
+      .badge { font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .panel { fill: #ffffff; stroke: #d0d7de; stroke-width: 1.2; }
+      .ctl { fill: #ddf4ff; stroke: #0b6bcb; stroke-width: 1.4; }
+      .buf { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.4; }
+      .pe { fill: #dafbe1; stroke: #1a7f37; stroke-width: 1.4; }
+      .peb { fill: #ffffff; stroke: #1a7f37; stroke-width: 1.4; }
+      .logic { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1.2; }
+      .reg { fill: #fff8c5; stroke: #bf8700; stroke-width: 1.4; }
+      .wire { stroke: #57606a; stroke-width: 1.6; fill: none; }
+      .loop { stroke: #bc4c00; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+  <rect width="1000" height="760" fill="#ffffff"/>
+
+  <text class="h1" x="24" y="38">How the Part 3 design works</text>
+  <text class="sub" x="24" y="60">The Part 2 accelerator, pipelined and widened to 32 PEs. Purple tags name the PR that added each piece.</text>
+
+  <!-- ================= Panel 1: the chip ================= -->
+  <rect class="panel" x="16" y="78" width="968" height="226" rx="8"/>
+  <circle cx="40" cy="102" r="11" fill="#1f2328"/><text class="badge" x="40" y="107">1</text>
+  <text class="h2" x="58" y="107">The chip: a new run every cycle, 32 PEs working at once</text>
+
+  <!-- controller -->
+  <rect class="ctl" x="34" y="126" width="300" height="160" rx="8"/>
+  <text class="bc" x="184" y="148">Controller</text>
+  <text class="tmc" x="184" y="166">each instruction runs Count + 1 times</text>
+  <rect class="logic" x="48" y="178" width="78" height="40" rx="4"/><text class="tc" x="87" y="196">issue</text><text class="tmc" x="87" y="211">READ/NOP</text>
+  <rect class="logic" x="140" y="178" width="92" height="40" rx="4"/><text class="tc" x="186" y="196">PE stages</text><text class="tmc" x="186" y="211">PE_LAT = 5</text>
+  <rect class="logic" x="246" y="178" width="74" height="40" rx="4"/><text class="tc" x="283" y="196">write</text><text class="tmc" x="283" y="211">to MEM2</text>
+  <path class="wire" d="M126 198 H138" marker-end="url(#arr)"/><path class="wire" d="M232 198 H244" marker-end="url(#arr)"/>
+  <text class="tm" x="48" y="240">Runs overlap: one starts every cycle.</text>
+  <text class="pr" x="48" y="256">#26 pipeline</text>
+  <text class="tm" x="48" y="276">Decodes the op once, for all PEs.</text>
+  <text class="pr" x="292" y="276">#29</text>
+
+  <!-- PE array -->
+  <rect class="pe" x="388" y="126" width="330" height="160" rx="8"/>
+  <text class="bc" x="553" y="148">32 processing elements</text>
+  <text class="tmc" x="553" y="166">same instruction, each on its own matrix slice</text>
+  <g>
+    <rect class="peb" x="404" y="180" width="34" height="26" rx="3"/><rect class="peb" x="444" y="180" width="34" height="26" rx="3"/>
+    <rect class="peb" x="484" y="180" width="34" height="26" rx="3"/><rect class="peb" x="524" y="180" width="34" height="26" rx="3"/>
+    <rect class="peb" x="564" y="180" width="34" height="26" rx="3"/><rect class="peb" x="604" y="180" width="34" height="26" rx="3"/>
+    <text class="tc" x="660" y="198">…</text>
+    <rect class="peb" x="672" y="180" width="34" height="26" rx="3"/>
+    <text class="lab" x="421" y="197">0</text><text class="lab" x="461" y="197">1</text><text class="lab" x="501" y="197">2</text>
+    <text class="lab" x="541" y="197">3</text><text class="lab" x="581" y="197">4</text><text class="lab" x="621" y="197">5</text>
+    <text class="lab" x="689" y="197">31</text>
+  </g>
+  <text class="tm" x="404" y="232">16 → 32 PEs halves the cycles again.</text>
+  <text class="pr" x="404" y="248">#32</text>
+  <text class="tm" x="404" y="268">Each PE keeps its own copy of shared registers.</text>
+  <text class="pr" x="404" y="284">REG_MERGE=0, #32</text>
+
+  <!-- buffer -->
+  <rect class="buf" x="772" y="126" width="196" height="160" rx="8"/>
+  <text class="bc" x="870" y="148">Main buffer</text>
+  <text class="tmc" x="870" y="172">MEM0: matrix rows</text>
+  <text class="tmc" x="870" y="192">MEM1: vector</text>
+  <text class="tmc" x="870" y="212">MEM2: results</text>
+  <text class="tmc" x="870" y="244">unchanged from Part 2</text>
+
+  <path class="wire" d="M334 206 H386" marker-end="url(#arr)"/>
+  <text class="tmc" x="360" y="198">inst</text>
+  <path class="wire" d="M770 186 H720" marker-end="url(#arr)"/>
+  <text class="tmc" x="745" y="178">data</text>
+  <path class="wire" d="M720 238 H770" marker-end="url(#arr)"/>
+  <text class="tmc" x="745" y="256">results</text>
+
+  <!-- ================= Panel 2: one PE ================= -->
+  <rect class="panel" x="16" y="320" width="968" height="282" rx="8"/>
+  <circle cx="40" cy="344" r="11" fill="#1f2328"/><text class="badge" x="40" y="349">2</text>
+  <text class="h2" x="58" y="349">Inside one PE: a 5-cycle multiplier, then one cycle to apply the instruction</text>
+
+  <rect class="logic" x="34" y="384" width="80" height="84" rx="6"/>
+  <text class="tc" x="74" y="414">vector</text><text class="tc" x="74" y="430">matrix</text><text class="tmc" x="74" y="450">+ decoded op</text>
+
+  <rect x="128" y="366" width="600" height="146" rx="8" fill="none" stroke="#8250df" stroke-dasharray="5 4"/>
+  <text class="pr" x="138" y="384">pe_mult.sv: a separate module with no loop (#30), byte-product multiplier (#31, #32)</text>
+
+  <!-- stages: reg bars and logic -->
+  <rect class="reg" x="140" y="396" width="16" height="84" rx="2"/><text class="lab" x="148" y="494">S0</text>
+  <rect class="logic" x="164" y="404" width="110" height="68" rx="4"/><text class="tc" x="219" y="430">16 byte</text><text class="tc" x="219" y="446">multipliers</text><text class="tmc" x="219" y="462">9 × 9 each</text>
+  <rect class="reg" x="282" y="396" width="16" height="84" rx="2"/><text class="lab" x="290" y="494">S1</text>
+  <rect class="logic" x="306" y="404" width="110" height="68" rx="4"/><text class="tc" x="361" y="430">7 diagonal</text><text class="tc" x="361" y="446">sums</text><text class="tmc" x="361" y="462">≤ 4 terms</text>
+  <rect class="reg" x="424" y="396" width="16" height="84" rx="2"/><text class="lab" x="432" y="494">S2</text>
+  <rect class="logic" x="448" y="404" width="110" height="68" rx="4"/><text class="tc" x="503" y="430">partial</text><text class="tc" x="503" y="446">sums</text><text class="tmc" x="503" y="462">≤ 3 terms</text>
+  <rect class="reg" x="566" y="396" width="16" height="84" rx="2"/><text class="lab" x="574" y="494">S3a</text>
+  <rect class="logic" x="590" y="404" width="110" height="68" rx="4"/><text class="tc" x="645" y="430">INT32</text><text class="tc" x="645" y="446">final add</text><text class="tmc" x="645" y="462">3 terms (#32)</text>
+  <rect class="reg" x="708" y="396" width="16" height="84" rx="2"/><text class="lab" x="716" y="494">S3b</text>
+
+  <path class="wire" d="M114 426 H138" marker-end="url(#arr)"/>
+  <path class="wire" d="M156 438 H162" marker-end="url(#arr)"/><path class="wire" d="M274 438 H280" marker-end="url(#arr)"/>
+  <path class="wire" d="M298 438 H304" marker-end="url(#arr)"/><path class="wire" d="M416 438 H422" marker-end="url(#arr)"/>
+  <path class="wire" d="M440 438 H446" marker-end="url(#arr)"/><path class="wire" d="M558 438 H564" marker-end="url(#arr)"/>
+  <path class="wire" d="M582 438 H588" marker-end="url(#arr)"/><path class="wire" d="M700 438 H706" marker-end="url(#arr)"/>
+  <path class="wire" d="M724 438 H758" marker-end="url(#arr)"/>
+
+  <!-- apply stage -->
+  <rect class="pe" x="760" y="384" width="208" height="128" rx="8"/>
+  <text class="bc" x="864" y="406">apply (1 cycle)</text>
+  <text class="tmc" x="864" y="424">MAC · PASS · RND · OUT · CLR</text>
+  <rect class="reg" x="778" y="438" width="80" height="26" rx="3"/><text class="tc" x="818" y="456">acc_q 64b</text>
+  <rect class="reg" x="872" y="438" width="80" height="26" rx="3"/><text class="tc" x="912" y="456">out_q 32b</text>
+  <path class="loop" d="M818 464 C818 492, 790 492, 790 470"/>
+  <text class="tm" x="778" y="502" style="fill:#bc4c00">accumulator loop</text>
+  <text class="pr" x="900" y="502">#27</text>
+
+  <!-- instruction pipeline under -->
+  <rect class="reg" x="140" y="528" width="584" height="20" rx="3" fill-opacity="0.6"/>
+  <text class="tc" x="432" y="542">instruction pipeline: 5 registers, kept in step with the multiplier</text>
+  <path class="wire" d="M724 538 H860 V514" marker-end="url(#arr)"/>
+
+  <text class="tm" x="34" y="574">Every register only loads when its stage holds work, so clock gating stops its clock otherwise, and unused byte products and</text>
+  <text class="tm" x="34" y="590">idle modes' adders see zeros so they don't switch. Both power savings come from <tspan class="pr">#25</tspan>.</text>
+
+  <!-- ================= Panel 3: result ================= -->
+  <rect class="panel" x="16" y="618" width="968" height="126" rx="8"/>
+  <circle cx="40" cy="642" r="11" fill="#1f2328"/><text class="badge" x="40" y="647">3</text>
+  <text class="h2" x="58" y="647">Result (bottom-up compile at 1.38 ns)</text>
+  <text class="big" x="58" y="700">FoM 95.2</text>
+  <text class="tm" x="58" y="724">down from 4,110 · full credit ≤ 100</text>
+  <g>
+    <text class="m" x="300" y="680">clock       1.38 ns, slack MET +0.0002</text>
+    <text class="m" x="300" y="700">cycles      8,236 / 4,140 / 2,092 = 14,468</text>
+    <text class="m" x="300" y="720">area        545,400 µm²</text>
+    <text class="m" x="650" y="680">power       11.10 + 11.35 mW</text>
+    <text class="m" x="650" y="700">PEs         32</text>
+    <text class="m" x="650" y="720">tests       all 24 pass</text>
+  </g>
+</svg>
