@@ -1,0 +1,30 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Tue Dec  1 15:42:51 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/raigosa/ee271-bu/part3/unoptimized_verilog/synth_138/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         5205
+Number of nets:                        404247
+Number of cells:                       366698
+Number of combinational cells:         338716
+Number of sequential cells:             27432
+Number of macros/black boxes:               0
+Number of buf/inv:                      45095
+Number of references:                      36
+
+Combinational area:             417249.727302
+Buf/Inv area:                    25837.378115
+Noncombinational area:          128150.019342
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                545399.746644
+Total area:                 undefined
+1

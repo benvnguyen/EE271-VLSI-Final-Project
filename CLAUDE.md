@@ -18,6 +18,7 @@ Git keeps every committed binary forever, so regenerable outputs bloat the repo 
 - Do not commit build or simulation artifacts (submission zips, `simv`/`csrc/`, waveform dumps like `.vcd`/`.fsdb`, logs) or figures/tables a script produces -- commit the code that makes them instead
 - Write outputs to a gitignored directory or a folder outside the repo; add new artifact patterns to `.gitignore` when they appear
 - Do not commit large data files or test vectors without asking first
+- Exception: `part3/results/final_1.38ns/` keeps the final graded Part 3 run's logs and reports, so the reported FoM can be checked against them. Don't add other runs there
 
 ## Pull requests
 

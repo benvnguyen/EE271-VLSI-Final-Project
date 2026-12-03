@@ -37,3 +37,8 @@ ee271-conda-env-p2/
 
 # Extra copies of the synth folder for parallel runs
 unoptimized_verilog/synth_*/
+
+# Exception: the final graded run's logs and reports are kept on purpose, so
+# the reported FoM can be checked against them (see CLAUDE.md).
+!/results/final_1.38ns/
+!/results/final_1.38ns/**

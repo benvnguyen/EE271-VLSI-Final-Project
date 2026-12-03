@@ -1,0 +1,2568 @@
+
+                           Design Compiler Graphical 
+                                 DC Ultra (TM)
+                                  DFTMAX (TM)
+                              Power Compiler (TM)
+                                 DesignWare (R)
+                                 DC Expert (TM)
+                               Design Vision (TM)
+                               HDL Compiler (TM)
+                               VHDL Compiler (TM)
+                                  DFT Compiler
+                               Design Compiler(R)
+
+              Version S-2021.06-SP5-4 for linux64 - Aug 05, 2022 
+
+                    Copyright (c) 1988 - 2022 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+Initializing...
+# Simple synthesis script to use FreePDK/45nm libraries
+file mkdir reports
+file mkdir netlist
+remove_design -all
+1
+define_design_lib FreePDK_45nm -path "FreePDK_45nm"
+1
+set_host_options -max_cores 16
+Warning: You requested 16 cores. However, load on host caddy06.stanford.edu is 30.60. Tool will ignore the request and use 1 cores. (UIO-231)
+1
+#####################
+# Config Variables
+#####################
+#####################
+# Path Variables
+#####################
+set SYN  /cad/synopsys/syn/M-2016.12-SP2/libraries/syn/
+/cad/synopsys/syn/M-2016.12-SP2/libraries/syn/
+set OPENCELL_45 ./lib/
+./lib/
+#####################
+# Set Design Library
+#####################
+set link_library [list NangateOpenCellLibrary.db dw_foundation.sldb]
+NangateOpenCellLibrary.db dw_foundation.sldb
+set target_library [list NangateOpenCellLibrary.db]
+NangateOpenCellLibrary.db
+set synthetic_library [list  dw_foundation.sldb]
+dw_foundation.sldb
+set dw_lib     $SYN
+/cad/synopsys/syn/M-2016.12-SP2/libraries/syn/
+set sym_lib    $OPENCELL_45
+./lib/
+set target_lib $OPENCELL_45
+./lib/
+set search_path [list ./ ../rtl/  $dw_lib $target_lib $sym_lib ../params/ ]
+./ ../rtl/ /cad/synopsys/syn/M-2016.12-SP2/libraries/syn/ ./lib/ ./lib/ ../params/
+###################
+# Read Design
+###################
+set file_list [list \
+    ./defines.sv \
+    ../logical/buffer.sv \
+    ../logical/controller.sv \
+    ../logical/instruction_memory.sv \
+    ../logical/processing_element.sv \
+    ../logical/pe_mult.sv \
+    ../logical/top.sv \
+    ./macros/array.sv \
+]
+./defines.sv ../logical/buffer.sv ../logical/controller.sv ../logical/instruction_memory.sv ../logical/processing_element.sv ../logical/pe_mult.sv ../logical/top.sv ./macros/array.sv
+analyze -library FreePDK_45nm -format sverilog $file_list
+Running PRESTO HDLC
+Compiling source file ./defines.sv
+Compiling source file ../logical/buffer.sv
+Opening include file defines.sv
+Compiling source file ../logical/controller.sv
+Opening include file defines.sv
+Warning:  ../logical/controller.sv:23: Using default enum base size of 32. (VER-533)
+Compiling source file ../logical/instruction_memory.sv
+Compiling source file ../logical/processing_element.sv
+Opening include file defines.sv
+Compiling source file ../logical/pe_mult.sv
+Opening include file defines.sv
+Compiling source file ../logical/top.sv
+Opening include file defines.sv
+Compiling source file ./macros/array.sv
+Presto compilation completed successfully.
+Loading db file '/home/users/raigosa/ee271-bu/part3/unoptimized_verilog/synth_138/lib/NangateOpenCellLibrary.db'
+Information: Using CCS timing libraries. (TIM-024)
+Loading db file '/cad/synopsys/syn/S-2021.06-SP5-4/libraries/syn/dw_foundation.sldb'
+1
+elaborate ${DESIGN_TARGET} -architecture verilog -library FreePDK_45nm
+Loading db file '/cad/synopsys/syn/S-2021.06-SP5-4/libraries/syn/gtech.db'
+Loading db file '/cad/synopsys/syn/S-2021.06-SP5-4/libraries/syn/standard.sldb'
+  Loading link library 'NangateOpenCellLibrary'
+  Loading link library 'gtech'
+Running PRESTO HDLC
+Presto compilation completed successfully. (top)
+Elaborated 1 design.
+Current design is now 'top'.
+Information: Building the design 'instruction_memory'. (HDL-193)
+
+Inferred memory devices in process
+	in routine instruction_memory line 39 in file
+		'../logical/instruction_memory.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+| program_counter_reg | Flip-flop |   7   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (instruction_memory)
+Information: Building the design 'controller'. (HDL-193)
+
+Inferred memory devices in process
+	in routine controller line 119 in file
+		'../logical/controller.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|  memb_offset_q_reg  | Flip-flop |  16   |  Y  | N  | Y  | N  | N  | N  | N  |
+|      state_reg      | Flip-flop |  32   |  Y  | N  | Y  | N  | N  | N  | N  |
+|     inst_q_reg      | Flip-flop |  31   |  Y  | N  | Y  | N  | N  | N  | N  |
+|   runs_done_q_reg   | Flip-flop |  16   |  Y  | N  | Y  | N  | N  | N  | N  |
+|  mema_offset_q_reg  | Flip-flop |  16   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine controller line 153 in file
+		'../logical/controller.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     wr_inst_reg     | Flip-flop |  36   |  Y  | N  | Y  | N  | N  | N  | N  |
+|    s2_valid_reg     | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|   s2_is_write_reg   | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|   s2_pe_inst_reg    | Flip-flop |   9   |  Y  | N  | Y  | N  | N  | N  | N  |
+|    s2_pe_dec_reg    | Flip-flop |   6   |  Y  | N  | Y  | N  | N  | N  | N  |
+|  s2_write_inst_reg  | Flip-flop |  36   |  Y  | N  | Y  | N  | N  | N  | N  |
+|    pe_valid_reg     | Flip-flop |   5   |  Y  | N  | Y  | N  | N  | N  | N  |
+|   pe_is_write_reg   | Flip-flop |   5   |  Y  | N  | Y  | N  | N  | N  | N  |
+|  pe_write_inst_reg  | Flip-flop |  180  |  Y  | N  | Y  | N  | N  | N  | N  |
+|    wr_valid_reg     | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (controller)
+Information: Building the design 'buffer'. (HDL-193)
+
+Inferred memory devices in process
+	in routine buffer line 63 in file
+		'../logical/buffer.sv'.
+==================================================================================
+|     Register Name      |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+==================================================================================
+|    read_mode_q_reg     | Flip-flop |   2   |  Y  | N  | Y  | N  | N  | N  | N  |
+| read_memb_offset_q_reg | Flip-flop |  16   |  Y  | N  | Y  | N  | N  | N  | N  |
+==================================================================================
+Presto compilation completed successfully. (buffer)
+Information: Building the design 'processing_element'. (HDL-193)
+Warning:  ../logical/processing_element.sv:189: signed to unsigned conversion occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:203: signed to unsigned conversion occurs. (VER-318)
+Warning:  ../logical/processing_element.sv:217: signed to unsigned conversion occurs. (VER-318)
+
+Inferred memory devices in process
+	in routine processing_element line 63 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     exec_q_reg      | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|     exec1_q_reg     | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|     exec2_q_reg     | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|     exec3_q_reg     | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|     exec4_q_reg     | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine processing_element line 79 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     inst1_q_reg     | Flip-flop |   9   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine processing_element line 84 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     inst2_q_reg     | Flip-flop |   9   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine processing_element line 89 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     inst3_q_reg     | Flip-flop |   9   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine processing_element line 94 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     inst4_q_reg     | Flip-flop |   9   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine processing_element line 99 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|     inst_q_reg      | Flip-flop |   9   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine processing_element line 258 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      acc_q_reg      | Flip-flop |  64   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine processing_element line 263 in file
+		'../logical/processing_element.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      out_q_reg      | Flip-flop |  32   |  Y  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+Statistics for MUX_OPs
+============================================================
+|    block name/line     | Inputs | Outputs | # sel inputs |
+============================================================
+| processing_element/184 |   16   |    1    |      4       |
+| processing_element/184 |   16   |    1    |      4       |
+| processing_element/184 |   16   |    1    |      4       |
+| processing_element/184 |   16   |    1    |      4       |
+| processing_element/199 |   32   |    1    |      5       |
+| processing_element/199 |   32   |    1    |      5       |
+| processing_element/213 |   64   |    1    |      6       |
+============================================================
+Presto compilation completed successfully. (processing_element)
+Information: Building the design 'array' instantiated from design 'instruction_memory' with
+	the parameters "DW=63,NW=128,AW=7". (HDL-193)
+Presto compilation completed successfully. (array_DW63_NW128_AW7)
+Information: Building the design 'array' instantiated from design 'buffer' with
+	the parameters "DW=1024,NW=65536,AW=16". (HDL-193)
+Presto compilation completed successfully. (array_DW1024_NW65536_AW16)
+Information: Building the design 'vector_decoder'. (HDL-193)
+
+Statistics for case statements in always block at line 95 in file
+	'./defines.sv'
+===============================================
+|           Line           |  full/ parallel  |
+===============================================
+|            96            |     no/auto      |
+|            99            |    auto/auto     |
+|           108            |    auto/auto     |
+===============================================
+
+Inferred memory devices in process
+	in routine vector_decoder line 95 in file
+		'./defines.sv'.
+===========================================================================
+|    Register Name    | Type  | Width | Bus | MB | AR | AS | SR | SS | ST |
+===========================================================================
+|   data_to_pe_reg    | Latch |  32   |  Y  | N  | N  | N  | -  | -  | -  |
+|   addr_to_mem_reg   | Latch |  14   |  Y  | N  | N  | N  | -  | -  | -  |
+===========================================================================
+Warning:  ./defines.sv:95: Netlist for always_comb block contains a latch. (ELAB-974)
+Presto compilation completed successfully. (vector_decoder)
+Information: Building the design 'array' instantiated from design 'buffer' with
+	the parameters "DW=32,NW=16384,AW=14". (HDL-193)
+Presto compilation completed successfully. (array_DW32_NW16384_AW14)
+Information: Building the design 'array' instantiated from design 'buffer' with
+	the parameters "DW=1024,NW=65536,AW=16,INITIALIZE_MEMORY=1". (HDL-193)
+Presto compilation completed successfully. (array_DW1024_NW65536_AW16_INITIALIZE_MEMORY1)
+Information: Building the design 'pe_mult'. (HDL-193)
+Warning:  ../logical/pe_mult.sv:168: signed to unsigned part selection occurs. (VER-318)
+Warning:  ../logical/pe_mult.sv:175: signed to unsigned assignment occurs. (VER-318)
+
+Inferred memory devices in process
+	in routine pe_mult line 55 in file
+		'../logical/pe_mult.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|       v3_reg        | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|       v0_reg        | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|       v1_reg        | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+|       v2_reg        | Flip-flop |   1   |  N  | N  | Y  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine pe_mult line 69 in file
+		'../logical/pe_mult.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      dec0_reg       | Flip-flop |   6   |  Y  | N  | N  | N  | N  | N  | N  |
+|       ra_reg        | Flip-flop |  32   |  Y  | N  | N  | N  | N  | N  | N  |
+|       rb_reg        | Flip-flop |  32   |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine pe_mult line 115 in file
+		'../logical/pe_mult.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      dec1_reg       | Flip-flop |   6   |  Y  | N  | N  | N  | N  | N  | N  |
+|       p_q_reg       | Flip-flop |  286  |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine pe_mult line 137 in file
+		'../logical/pe_mult.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      dec2_reg       | Flip-flop |   6   |  Y  | N  | N  | N  | N  | N  | N  |
+|       s_q_reg       | Flip-flop |  136  |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine pe_mult line 179 in file
+		'../logical/pe_mult.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      dec3_reg       | Flip-flop |   2   |  Y  | N  | N  | N  | N  | N  | N  |
+|       x_q_reg       | Flip-flop |  64   |  Y  | N  | N  | N  | N  | N  | N  |
+|       y_q_reg       | Flip-flop |  40   |  Y  | N  | N  | N  | N  | N  | N  |
+|       z_q_reg       | Flip-flop |  16   |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+
+Inferred memory devices in process
+	in routine pe_mult line 197 in file
+		'../logical/pe_mult.sv'.
+===============================================================================
+|    Register Name    |   Type    | Width | Bus | MB | AR | AS | SR | SS | ST |
+===============================================================================
+|      res_q_reg      | Flip-flop |  64   |  Y  | N  | N  | N  | N  | N  | N  |
+===============================================================================
+Presto compilation completed successfully. (pe_mult)
+1
+link
+
+  Linking design 'top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  NangateOpenCellLibrary (library) /home/users/raigosa/ee271-bu/part3/unoptimized_verilog/synth_138/lib/NangateOpenCellLibrary.db
+  dw_foundation.sldb (library) /cad/synopsys/syn/S-2021.06-SP5-4/libraries/syn/dw_foundation.sldb
+
+1
+# The memories are empty placeholders here, so nothing appears to read the
+# output memory. Without this, synthesis removes the PEs that feed it and
+# reports an area and power far below the real design.
+set_dont_touch [get_cells u_buffer/u_output_mem]
+1
+##################################
+# Constraints File
+##################################
+set CLK  "clk"
+clk
+set RST  "rst_n"
+rst_n
+# PRE_PERIOD > 0 runs the first compile at that (shorter) period and then
+# re-optimizes incrementally at CLK_PERIOD; see "Final compile at CLK_PERIOD"
+# below. The constraints are the same in both passes; only the clock period
+# (and the input delays derived from it) differ, and every report and
+# results.txt use CLK_PERIOD.
+if {![info exists PRE_PERIOD]} { set PRE_PERIOD 0 }
+if {$PRE_PERIOD > 0} { set SYN_PERIOD $PRE_PERIOD } else { set SYN_PERIOD $CLK_PERIOD }
+1.38
+create_clock $CLK -period $SYN_PERIOD
+1
+set_wire_load_model -name 1K_hvratio_1_4
+1
+set_wire_load_mode top
+1
+set_max_fanout 4.0 [get_ports "*" -filter {@port_direction != out} ]
+1
+set all_inputs_wo_rst_clk [remove_from_collection [remove_from_collection [all_inputs] [get_port $CLK]] [get_port $RST]]
+{instruction_count[6] instruction_count[5] instruction_count[4] instruction_count[3] instruction_count[2] instruction_count[1] instruction_count[0]}
+set_input_delay -clock $CLK [ expr $SYN_PERIOD*3/4 ] $all_inputs_wo_rst_clk
+1
+set_driving_cell -lib_cell "INV_X1" -pin "ZN" [ get_ports "*" -filter {@port_direction == in} ]
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[6]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[5]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[4]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[3]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[2]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'instruction_count[0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'clk'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'rst_n'. (UID-401)
+1
+set_input_delay -clock $CLK 0 instruction_count
+1
+set_max_area $TARGET_AREA
+1
+remove_driving_cell $RST
+1
+set_drive 0 $RST
+1
+set_dont_touch_network $RST
+1
+##########################################
+# Synthesize Design (Optimize for Timing)
+##########################################
+# Register retiming (RETIME=1, default) lets DC move flops to meet timing, but
+# moving a flop past a point where its signal fans out duplicates it once per
+# branch (Run A: PE registers grew 5.7x). RETIME=0 keeps exactly the flops in
+# the RTL, for designs that are already pipelined by hand.
+#
+# RETIME=2 runs pipeline retiming only on pe_mult, the PEs' feed-forward
+# multiplier pipeline. DC aborts pipeline retiming on any design containing a
+# feedback loop (the accumulator), so it must be scoped to that module; pe_mult
+# is kept as its own block so the scope survives ungrouping. Every flop except
+# pe_mult's two middle registers (mpipe*) is dont_retime, so the multiplier is
+# split across cycles without touching the accumulator, output, instruction
+# or controller registers.
+#
+# RETIME=3 is RETIME=1 with the PEs' accumulator and output registers marked
+# dont_retime. Every run without retiming finished 0.10-0.17 ns over its
+# target (even at a relaxed 2.0 ns), while every run with it closed; but
+# retiming the accumulator is what duplicated registers in Run A. This keeps
+# retiming's final timing fixes everywhere else.
+if {![info exists RETIME]} { set RETIME 1 }
+if {$RETIME == 3} {
+    set_optimize_registers true -design ${DESIGN_TARGET}
+    set_dont_retime [get_cells -hierarchical -filter "is_sequential==true && (full_name=~*acc_q_reg* || full_name=~*out_q_reg*)"] true
+    set RETIME_FLAG "-retime"
+} elseif {$RETIME == 2} {
+    set_optimize_registers false -design ${DESIGN_TARGET}
+    set_optimize_registers true -design pe_mult
+    set_ungroup [get_designs pe_mult] false
+    set_dont_retime [get_cells -hierarchical -filter "is_sequential==true"] true
+    set_dont_retime [get_cells -hierarchical -filter "is_sequential==true && full_name=~*mpipe*"] false
+    set RETIME_FLAG "-retime"
+} elseif {$RETIME} {
+    set_optimize_registers true -design ${DESIGN_TARGET}
+    set RETIME_FLAG "-retime"
+} else {
+    set_optimize_registers false -design ${DESIGN_TARGET}
+    set RETIME_FLAG ""
+}
+# REG_MERGE=0 keeps every PE's own copy of registers that hold the same value
+# in all PEs (the broadcast vector operand, the instruction and decode
+# pipelines). DC otherwise merges them into one flop per bit, which then
+# drives every PE's multiplier and accumulator logic through a large buffer
+# tree inside the cycle; the tree grows with PE_COUNT. Unmerged, the broadcast
+# fanout sits on register-to-register paths that have a whole cycle to spare.
+if {![info exists REG_MERGE]} { set REG_MERGE 1 }
+if {!$REG_MERGE} {
+    set compile_enable_register_merging false
+}
+false
+# compile_ultra needs DC-Expert licenses. If the class pool is full, DC skips
+# it and still writes (meaningless, area 0) reports, so wait for them instead.
+# With max_cores 16 (set above) the multicore compile takes 2 DC-Expert
+# licenses, so reserve both here. Waiting for only one let a run start, then
+# fail when compile_ultra asked for the second one and the pool was full
+# (SEC-50). 2 is also the most each group may hold.
+while {[get_license -quantity 2 DC-Expert] == 0} {
+    echo "Waiting for 2 DC-Expert licenses..."
+    sh sleep 120
+}
+echo "DC-Expert licenses acquired"
+DC-Expert licenses acquired
+# POWER SAVING 2 of 2 (clock gating), paired with the PE's per-register write
+# enables: power 18.84 -> 15.96 mW, area -13%, FoM 2,528 -> 1,861.
+# Optional clock gating (make synthesize CLOCK_GATING=1). Registers that share
+# an enable get one integrated clock-gating cell, so the main clock drives a
+# few gates instead of every flop, and gated branches only toggle when written.
+if {![info exists CLOCK_GATING]} { set CLOCK_GATING 0 }
+if {$CLOCK_GATING} {
+    set_clock_gating_style -sequential_cell latch -positive_edge_logic {integrated} \
+        -control_point before -minimum_bitwidth 4
+    set GATE_FLAG "-gate_clock"
+} else {
+    set GATE_FLAG ""
+}
+
+Current clock gating style....
+Sequential cell: latch
+Minimum bank bitwidth: 4
+Minimum bank bitwidth for enhanced clock gating: 8
+Maximum fanout: unlimited
+Setup time for clock gate: -
+Hold time for clock gate: -
+Clock gating circuitry (positive edge): integrated
+Clock gating circuitry (negative edge): or
+ Note: inverter between clock gating circuitry 
+       and (negative edge) register clock pin.
+Control point insertion: before
+Control signal for control point: scan_enable
+Observation point insertion: false
+Observation logic depth: 5
+-gate_clock
+# BOTTOM_UP=1: compile one processing_element by itself first, then keep it
+# fixed (dont_touch) while the top-level compile handles the controller,
+# buffer and wiring. All PE instances share that one compiled PE. Both
+# compiles use the same CLK_PERIOD: the clock is never tightened.
+#
+# Why: a flat compile of 32 PEs has always landed 0.10-0.27 ns over its target,
+# with the worst path inside a PE's multiplier. Compiling one PE alone gives DC
+# a much smaller problem for those paths.
+#
+# The PE's boundary is nearly register to register: its output is the out_q
+# register, and every input passes through at most a small mux before a
+# register. PE_IN_BUDGET (default 0.4) is the share of the cycle left for the
+# top-level paths that reach a PE input (the broadcast buffer tree to all
+# PEs); it only shapes the PE compile. The reported timing comes from the
+# full design at the top level with the given constraints, so a budget that
+# was too generous shows up as a violation there instead of hiding it.
+if {![info exists BOTTOM_UP]} { set BOTTOM_UP 0 }
+if {![info exists PE_IN_BUDGET]} { set PE_IN_BUDGET 0.4 }
+if {$BOTTOM_UP} {
+    # The PE has no parameters, so every instance elaborates to this one design.
+    set PE_DESIGN processing_element
+    echo "Bottom-up: compiling $PE_DESIGN on its own at $CLK_PERIOD ns"
+    current_design $PE_DESIGN
+    create_clock $CLK -period $CLK_PERIOD
+    set_wire_load_model -name 1K_hvratio_1_4
+    set_wire_load_mode top
+    set pe_inputs [remove_from_collection [remove_from_collection [all_inputs] [get_port $CLK]] [get_port $RST]]
+    set_driving_cell -lib_cell "INV_X1" -pin "ZN" $pe_inputs
+    set_input_delay -clock $CLK [ expr $CLK_PERIOD*$PE_IN_BUDGET ] $pe_inputs
+    set_output_delay -clock $CLK 0 [all_outputs]
+    set_drive 0 $RST
+    set_dont_touch_network $RST
+    eval compile_ultra -timing_high_effort_script $GATE_FLAG
+    current_design ${DESIGN_TARGET}
+    link
+    set_dont_touch [get_cells -hierarchical -filter "ref_name==$PE_DESIGN"]
+}
+Bottom-up: compiling processing_element on its own at 1.38 ns
+Current design is 'processing_element'.
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[opcode][1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[opcode][0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[mode][1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[mode][0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[value][4]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[value][3]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[value][2]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[value][1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst[value][0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_inst_valid'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_dec[5]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_dec[4]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_dec[3]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_dec[2]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_dec[1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'pe_dec[0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[31]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[30]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[29]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[28]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[27]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[26]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[25]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[24]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[23]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[22]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[21]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[20]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[19]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[18]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[17]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[16]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[15]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[14]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[13]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[12]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[11]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[10]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[9]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[8]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[7]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[6]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[5]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[4]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[3]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[2]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'vector_input[0]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[31]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[30]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[29]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[28]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[27]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[26]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[25]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[24]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[23]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[22]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[21]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[20]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[19]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[18]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[17]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[16]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[15]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[14]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[13]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[12]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[11]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[10]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[9]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[8]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[7]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[6]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[5]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[4]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[3]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[2]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[1]'. (UID-401)
+Warning: Design rule attributes from the driving cell will be set on the port 'matrix_input[0]'. (UID-401)
+Warning: The -timing_high_effort_script option is ignored.  (OPT-1342)
+Information: Performing power optimization. (PWR-850)
+Alib files are up-to-date.
+Information: Evaluating DesignWare library utilization. (UISN-27)
+
+============================================================================
+| DesignWare Building Block Library  |         Version         | Available |
+============================================================================
+| Basic DW Building Blocks           | S-2021.06-DWBB_202106.5 |     *     |
+| Licensed DW Building Blocks        | S-2021.06-DWBB_202106.5 |     *     |
+============================================================================
+
+============================================================================
+| Flow Information                                                         |
+----------------------------------------------------------------------------
+| Flow         | Design Compiler WLM                                       |
+============================================================================
+| Design Information                                      | Value          |
+============================================================================
+| Number of Scenarios                                     | 0              |
+| Leaf Cell Count                                         | 2130           |
+| Number of User Hierarchies                              | 1              |
+| Sequential Cell Count                                   | 840            |
+| Macro Count                                             | 0              |
+| Number of Power Domains                                 | 0              |
+| Design with UPF Data                                    | false          |
+============================================================================
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+
+Information: There are 18 potential problems in your design. Please run 'check_design' for more information. (LINT-99)
+
+  Simplifying Design 'processing_element'
+
+Loaded alib file './alib-52/NangateOpenCellLibrary.db.alib'
+  Building model 'DW01_NAND2'
+Information: Ungrouping 0 of 14 hierarchies before Pass 1 (OPT-775)
+Information: State dependent leakage is now switched from on to off.
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'pe_mult'
+ Implement Synthetic for 'pe_mult'.
+Information: The register 'p_q_reg[0][2][17]' is a constant and will be removed. (OPT-1206)
+Information: The register 'p_q_reg[0][2][16]' is a constant and will be removed. (OPT-1206)
+Information: The register 'p_q_reg[1][2][17]' is a constant and will be removed. (OPT-1206)
+Information: The register 'p_q_reg[1][2][16]' is a constant and will be removed. (OPT-1206)
+Information: The register 'p_q_reg[2][0][17]' is a constant and will be removed. (OPT-1206)
+Information: The register 'p_q_reg[2][0][16]' is a constant and will be removed. (OPT-1206)
+Information: The register 'p_q_reg[2][1][17]' is a constant and will be removed. (OPT-1206)
+Information: The register 'p_q_reg[2][1][16]' is a constant and will be removed. (OPT-1206)
+  Processing 'processing_element'
+Information: Added key list 'DesignWare' to design 'processing_element'. (DDB-72)
+ Implement Synthetic for 'processing_element'.
+  Processing 'SNPS_CLOCK_GATE_HIGH_processing_element_0'
+  Mapping integrated clock gating circuitry
+  Processing 'SNPS_CLOCK_GATE_HIGH_pe_mult_0'
+  Mapping integrated clock gating circuitry
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_processing_element_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_RSOP_178, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_dec_J2_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_add_J2_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_dec_J2_1, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_add_J2_1, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_dec_J2_2, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_dec_J2_3, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_dec_J2_4, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_add_J2_6, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_add_J2_7, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_add_J2_8, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_add_J2_9, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_add_J2_10, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DW01_add_J2_11, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_pe_mult_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DP_OP_177J1_128_1253_J1_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DP_OP_176J1_127_4728_J1_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DP_OP_175J1_126_3759_J1_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DP_OP_174J1_125_8296_J1_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DP_OP_173J1_124_2318_J1_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DP_OP_172J1_123_4084_J1_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DP_OP_171J1_122_2318_J1_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW01_add_J1_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW01_add_J1_1, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_1, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_2, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_3, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_4, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_5, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_6, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_7, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_8, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_9, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_10, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_11, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_12, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_13, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_14, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design pe_mult_DW_mult_tc_J1_15, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design processing_element_DP_OP_182J2_122_2677_J2_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_processing_element_1, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_processing_element_2, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_processing_element_3, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_processing_element_4, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_processing_element_5, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_processing_element_6, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_pe_mult_1, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_pe_mult_2, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_pe_mult_3, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_pe_mult_4, since there are no registers. (PWR-806)
+Information: Performing clock-gating on design processing_element. (PWR-730)
+Information: Performing clock-gating on design pe_mult. (PWR-730)
+Information: Complementing port 'opnd[28]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[28]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[27]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[27]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[26]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[26]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[25]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[25]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[24]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[24]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[23]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[23]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[22]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[22]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[21]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[21]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[20]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[20]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[19]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[19]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[18]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[18]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[17]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[17]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[14]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[14]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[13]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[13]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[12]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[12]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[11]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[11]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[10]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[10]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[9]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[9]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[8]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[8]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[7]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[7]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[6]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[6]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[5]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[5]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[4]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[4]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[3]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[3]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[2]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[2]_BAR'. (OPT-319)
+Information: Complementing port 'opnd[1]' in design 'pe_mult'.
+	 The new name of the port is 'opnd[1]_BAR'. (OPT-319)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+Information: Ungrouping hierarchy u_mult 'pe_mult' #insts = 1192. (OPT-777)
+  Mapping Optimization (Phase 1)
+  Mapping Optimization (Phase 2)
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:01:33   22172.7      0.59     118.8      69.8                           583416.7500
+    0:01:35   21776.9      0.87     134.6      78.4                           572868.8125
+
+  Beginning Constant Register Removal
+  -----------------------------------
+    0:01:36   21918.4      1.71     190.0      78.4                           580519.3125
+    0:01:37   21905.9      1.70     189.6      78.4                           580188.1250
+
+  Beginning Global Optimizations
+  ------------------------------
+  Numerical Synthesis (Phase 1)
+  Numerical Synthesis (Phase 2)
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+  Selecting critical implementations
+  Mapping 'processing_element_DW_mult_tc_12'
+  Mapping 'processing_element_DW_mult_tc_13'
+
+  Beginning Isolate Ports
+  -----------------------
+
+  Beginning Delay Optimization
+  ----------------------------
+    0:01:56   16440.4      0.70      87.3     180.9                           340473.1875
+    0:02:40   17542.4      0.25      38.4     120.1                           378486.1562
+    0:02:40   17542.4      0.25      38.4     120.1                           378486.1562
+    0:02:42   17536.0      0.25      39.0     120.1                           378328.5000
+    0:02:46   17265.0      0.25      37.6     120.1                           371629.7812
+    0:02:47   17174.6      0.45      42.7     153.1                           369436.6250
+
+  Beginning WLM Backend Optimization
+  --------------------------------------
+    0:02:56   16522.6      0.34      37.4     116.0                           347841.6562
+    0:02:57   16521.5      0.28      36.3      50.3                           347828.3750
+    0:02:57   16521.5      0.28      36.3      50.3                           347828.3750
+    0:02:59   16443.6      0.28      34.6      48.8                           344929.2188
+    0:02:59   16443.6      0.28      34.6      48.8                           344929.2188
+    0:03:10   16654.8      0.22      28.5      89.9                           352631.3438
+    0:03:10   16654.8      0.22      28.5      89.9                           352631.3438
+    0:03:10   16657.5      0.22      28.4      89.9                           352740.9688
+    0:03:10   16657.5      0.22      28.4      89.9                           352740.9688
+    0:03:11   16670.0      0.22      28.4      89.9                           353108.2500
+    0:03:11   16670.0      0.22      28.4      89.9                           353108.2500
+    0:03:22   16788.9      0.19      25.7      67.3                           357025.8438
+    0:03:22   16788.9      0.19      25.7      67.3                           357025.8438
+    0:03:23   16788.9      0.19      25.7      67.3                           357025.8438
+    0:03:23   16788.9      0.19      25.7      67.3                           357025.8438
+    0:03:23   16788.9      0.19      25.7      67.3                           357025.8438
+    0:03:23   16788.9      0.19      25.7      67.3                           357025.8438
+    0:03:24   16788.9      0.19      25.7      67.3                           357025.8438
+    0:03:24   16788.9      0.19      25.7      67.3                           357025.8438
+    0:03:24   16788.9      0.19      25.7      67.3                           357025.8438
+    0:03:24   16788.9      0.19      25.7      67.3                           357025.8438
+    0:03:26   16788.9      0.19      25.7      67.3                           357025.8438
+
+
+  Beginning Design Rule Fixing  (max_transition)  (max_capacitance)
+  ----------------------------
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:03:26   16788.9      0.19      25.7      67.3                           357025.8438
+  Global Optimization (Phase 32)
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+    0:03:30   16842.9      0.16      22.0       0.0 acc_q_reg[48]/D           358332.0312
+    0:03:31   16860.7      0.16      21.5       0.0                           358929.5938
+    0:03:32   16873.4      0.16      21.5       0.0                           359432.1250
+
+
+  Beginning Leakage Power Optimization  (max_leakage_power 0)
+  ------------------------------------
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:03:32   16873.4      0.16      21.5       0.0                           359432.1250
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+  Global Optimization (Phase 37)
+  Global Optimization (Phase 38)
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+  Global Optimization (Phase 45)
+  Global Optimization (Phase 46)
+  Global Optimization (Phase 47)
+  Global Optimization (Phase 48)
+  Global Optimization (Phase 49)
+  Global Optimization (Phase 50)
+    0:03:40   16620.5      0.14      17.8       0.0 u_mult/p_q_reg[2][1][14]/D 348173.9688
+    0:03:41   16640.4      0.13      16.0       0.0                           348935.7188
+    0:03:45   16702.4      0.13      15.4       0.0                           351137.5625
+    0:03:45   16702.4      0.13      15.4       0.0                           351137.5625
+    0:03:47   16691.8      0.13      15.4       0.0                           350641.8438
+    0:03:47   16691.8      0.13      15.4       0.0                           350641.8438
+    0:03:48   16691.8      0.13      15.4       0.0                           350641.8438
+    0:03:48   16691.8      0.13      15.4       0.0                           350641.8438
+    0:03:48   16691.8      0.13      15.4       0.0                           350641.8438
+    0:03:48   16691.8      0.13      15.4       0.0                           350641.8438
+    0:03:49   16691.8      0.13      15.4       0.0                           350641.8438
+    0:03:49   16691.8      0.13      15.4       0.0                           350641.8438
+    0:03:51   16759.3      0.13      14.4       0.0                           352972.0625
+    0:03:51   16759.3      0.13      14.4       0.0                           352972.0625
+    0:03:54   16771.3      0.13      13.9       0.0                           353403.7812
+    0:03:54   16771.3      0.13      13.9       0.0                           353403.7812
+    0:03:58   16854.6      0.11      11.1       0.0                           356565.7812
+    0:03:58   16854.6      0.11      11.1       0.0                           356565.7812
+    0:04:36   17405.4      0.07       6.0      14.0                           376104.2188
+    0:04:36   17405.4      0.07       6.0      14.0                           376104.2188
+    0:04:45   17491.9      0.05       3.7      19.7                           379373.2188
+    0:04:45   17491.9      0.05       3.7      19.7                           379373.2188
+    0:04:49   17514.5      0.05       3.6      37.4                           380174.4375
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:04:51   17496.7      0.05       3.6      37.4                           379670.3438
+    0:04:55   16840.5      0.07       6.1      21.2                           349992.2812
+    0:05:00   16867.3      0.05       4.2      21.2                           351404.5312
+    0:05:00   16867.3      0.05       4.2      21.2                           351404.5312
+    0:05:03   16878.5      0.05       4.2      21.2                           352329.4688
+    0:05:07   16872.6      0.04       2.7       0.0 u_mult/p_q_reg[2][2][16]/D 352030.1562
+    0:05:10   16978.0      0.02       1.0      45.6 acc_q_reg[9]/D            355914.1875
+    0:05:13   17022.4      0.00       0.0      45.6 acc_q_reg[47]/D           357111.9375
+    0:05:14   17009.4      0.00       0.0       0.0                           356345.0625
+    0:05:14   17009.4      0.00       0.0       0.0                           356345.0625
+    0:05:14   17009.4      0.00       0.0       0.0                           356345.0625
+    0:05:14   17009.4      0.00       0.0       0.0                           356345.0625
+    0:05:14   17009.4      0.00       0.0       0.0                           356345.0625
+    0:05:14   17009.4      0.00       0.0       0.0                           356345.0625
+    0:05:17   16961.8      0.00       0.0       0.0                           353304.2500
+Loading db file '/home/users/raigosa/ee271-bu/part3/unoptimized_verilog/synth_138/lib/NangateOpenCellLibrary.db'
+
+
+Note: Symbol # after min delay cost means estimated hold TNS across all active scenarios 
+
+
+  Optimization Complete
+  ---------------------
+Information: State dependent leakage is now switched from off to on.
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Current design is 'top'.
+
+  Linking design 'top'
+  Using the following designs and libraries:
+  --------------------------------------------------------------------------
+  NangateOpenCellLibrary (library) /home/users/raigosa/ee271-bu/part3/unoptimized_verilog/synth_138/lib/NangateOpenCellLibrary.db
+  dw_foundation.sldb (library) /cad/synopsys/syn/S-2021.06-SP5-4/libraries/syn/dw_foundation.sldb
+
+1
+eval compile_ultra $RETIME_FLAG -timing_high_effort_script $GATE_FLAG
+Information: Starting from 2013.12 release, constant propagation is enabled even when boundary optimization is disabled. (OPT-1318)
+Warning: The -timing_high_effort_script option is ignored.  (OPT-1342)
+Information: Performing power optimization. (PWR-850)
+Alib files are up-to-date.
+============================================================================
+| Flow Information                                                         |
+----------------------------------------------------------------------------
+| Flow         | Design Compiler WLM                                       |
+============================================================================
+| Design Information                                      | Value          |
+============================================================================
+| Number of Scenarios                                     | 0              |
+| Leaf Cell Count                                         | 366035         |
+| Number of User Hierarchies                              | 421            |
+| Sequential Cell Count                                   | 27516          |
+| Macro Count                                             | 0              |
+| Number of Power Domains                                 | 0              |
+| Design with UPF Data                                    | false          |
+============================================================================
+Information: Sequential output inversion is enabled.  SVF file must be used for formal verification. (OPT-1208)
+
+Information: There are 47 potential problems in your design. Please run 'check_design' for more information. (LINT-99)
+
+Information: Uniquified 2 instances of design 'vector_decoder'. (OPT-1056)
+  Simplifying Design 'top'
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[0]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[1]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[2]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[3]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[4]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[5]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[6]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[7]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[8]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[9]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[10]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[11]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[12]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_lane_decoder/addr_to_mem_reg[13]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[0]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[1]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[2]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[3]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[4]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[5]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[6]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[7]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[8]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[9]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[10]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[11]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[12]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[13]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[14]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[15]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[16]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[17]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[18]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[19]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[20]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[21]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[22]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[23]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[24]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[25]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[26]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[27]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[28]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[29]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[30]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/u_vector_addr_decoder/data_to_pe_reg[31]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[2]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[3]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[4]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[5]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[6]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[7]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[8]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[9]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[10]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[11]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[12]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[13]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[14]' will be removed. (OPT-1207)
+Information: The register 'u_buffer/read_memb_offset_q_reg[15]' will be removed. (OPT-1207)
+
+Information: Ungrouping hierarchy u_instruction_memory before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy u_controller before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy u_buffer before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy u_buffer/u_vector_addr_decoder before Pass 1 (OPT-776)
+Information: Ungrouping hierarchy u_buffer/u_vector_lane_decoder before Pass 1 (OPT-776)
+Information: Ungrouping 5 of 427 hierarchies before Pass 1 (OPT-775)
+Information: State dependent leakage is now switched from on to off.
+
+  Beginning Pass 1 Mapping
+  ------------------------
+  Processing 'top'
+Information: Added key list 'DesignWare' to design 'top'. (DDB-72)
+Information: The register 'u_controller/state_reg[1]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[2]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[3]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[4]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[5]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[6]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[7]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[8]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[9]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[10]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[11]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[12]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[13]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[14]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[15]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[16]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[17]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[18]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[19]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[20]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[21]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[22]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[23]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[24]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[25]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[26]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[27]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[28]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[29]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[30]' is a constant and will be removed. (OPT-1206)
+Information: The register 'u_controller/state_reg[31]' is a constant and will be removed. (OPT-1206)
+ Implement Synthetic for 'top'.
+  Processing 'SNPS_CLOCK_GATE_HIGH_buffer'
+  Mapping integrated clock gating circuitry
+  Processing 'SNPS_CLOCK_GATE_HIGH_controller_0'
+  Mapping integrated clock gating circuitry
+  Processing 'SNPS_CLOCK_GATE_HIGH_instruction_memory'
+  Mapping integrated clock gating circuitry
+
+  Updating timing information
+Information: Updating design information... (UID-85)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_instruction_memory, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_controller_2, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_buffer, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design top_DW01_inc_J5_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design top_DW01_inc_J5_1, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_controller_0, since there are no registers. (PWR-806)
+Information: Skipping clock gating on design SNPS_CLOCK_GATE_HIGH_controller_1, since there are no registers. (PWR-806)
+Information: Performing clock-gating on design top. (PWR-730)
+
+  Beginning Mapping Optimizations  (Ultra High effort)
+  -------------------------------
+Information: There is no timing violation in design top. Delay-based auto_ungroup will not be performed. (OPT-780)
+  Mapping Optimization (Phase 1)
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:05:34  548073.8      0.00       0.0    5182.1                           11493874.0000
+    0:06:16  548073.8      0.00       0.0    5182.1                           11493874.0000
+
+  Beginning Constant Register Removal
+  -----------------------------------
+    0:06:46  548073.8      0.00       0.0    5182.1                           11493874.0000
+    0:07:28  548073.8      0.00       0.0    5182.1                           11493874.0000
+
+  Beginning Global Optimizations
+  ------------------------------
+  Numerical Synthesis (Phase 1)
+  Numerical Synthesis (Phase 2)
+  Global Optimization (Phase 1)
+  Global Optimization (Phase 2)
+  Global Optimization (Phase 3)
+  Global Optimization (Phase 4)
+  Global Optimization (Phase 5)
+  Global Optimization (Phase 6)
+  Global Optimization (Phase 7)
+  Global Optimization (Phase 8)
+  Global Optimization (Phase 9)
+  Global Optimization (Phase 10)
+  Global Optimization (Phase 11)
+  Global Optimization (Phase 12)
+  Global Optimization (Phase 13)
+  Global Optimization (Phase 14)
+  Global Optimization (Phase 15)
+  Global Optimization (Phase 16)
+  Global Optimization (Phase 17)
+  Global Optimization (Phase 18)
+  Global Optimization (Phase 19)
+  Global Optimization (Phase 20)
+  Global Optimization (Phase 21)
+  Global Optimization (Phase 22)
+  Global Optimization (Phase 23)
+  Global Optimization (Phase 24)
+  Global Optimization (Phase 25)
+  Global Optimization (Phase 26)
+  Global Optimization (Phase 27)
+  Global Optimization (Phase 28)
+  Global Optimization (Phase 29)
+  Global Optimization (Phase 30)
+  Global Optimization (Phase 31)
+
+  Beginning Isolate Ports
+  -----------------------
+
+  Beginning Delay Optimization
+  ----------------------------
+    0:08:36  545411.7      0.00       0.0    5283.6                           11352880.0000
+    0:08:36  545411.7      0.00       0.0    5283.6                           11352880.0000
+    0:08:36  545411.7      0.00       0.0    5283.6                           11352880.0000
+    0:08:39  545411.7      0.00       0.0    5270.4                           11352895.0000
+    0:09:10  545411.7      0.00       0.0    5270.4                           11352895.0000
+    0:09:46  545411.7      0.00       0.0    5270.4                           11352895.0000
+
+  Beginning WLM Backend Optimization
+  --------------------------------------
+    0:10:29  545405.6      0.00       0.0    5270.4                           11352586.0000
+    0:10:29  545405.6      0.00       0.0    5270.4                           11352586.0000
+    0:10:31  545405.6      0.00       0.0    5270.4                           11352586.0000
+    0:11:02  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:04  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:05  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:05  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:05  545396.3      0.00       0.0    5270.4                           11351603.0000
+    0:11:05  545396.3      0.00       0.0    5270.4                           11351603.0000
+
+
+  Beginning Design Rule Fixing  (max_fanout)  (max_capacitance)
+  ----------------------------
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:11:05  545396.3      0.00       0.0    5270.4                           11351603.0000
+  Global Optimization (Phase 32)
+  Global Optimization (Phase 33)
+  Global Optimization (Phase 34)
+    0:11:16  545400.0      0.00       0.0    5168.0                           11351745.0000
+    0:11:16  545400.0      0.00       0.0    5168.0                           11351745.0000
+
+
+  Beginning Leakage Power Optimization  (max_leakage_power 0)
+  ------------------------------------
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:11:16  545400.0      0.00       0.0    5168.0                           11351745.0000
+  Global Optimization (Phase 35)
+  Global Optimization (Phase 36)
+  Global Optimization (Phase 37)
+  Global Optimization (Phase 38)
+  Global Optimization (Phase 39)
+  Global Optimization (Phase 40)
+  Global Optimization (Phase 41)
+  Global Optimization (Phase 42)
+  Global Optimization (Phase 43)
+  Global Optimization (Phase 44)
+    0:11:32  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:11:32  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:11:34  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:08  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:10  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:10  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:10  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:10  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:10  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:10  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:11  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:11  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:11  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:11  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:11  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:11  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:11  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:11  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:12  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:12  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:12  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:12:12  545399.7      0.00       0.0    5168.0                           11351728.0000
+
+                                  TOTAL                                                
+   ELAPSED            WORST NEG   SETUP    DESIGN                              LEAKAGE 
+    TIME      AREA      SLACK     COST    RULE COST         ENDPOINT            POWER  
+  --------- --------- --------- --------- --------- ------------------------- ---------
+    0:12:47  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:13:13  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:13:13  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:13:15  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:13:45  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:13:55  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:13:55  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:13:55  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:13:55  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:13:55  545399.7      0.00       0.0    5168.0                           11351728.0000
+    0:13:55  545399.7      0.00       0.0    5168.0                           11351728.0000
+Loading db file '/home/users/raigosa/ee271-bu/part3/unoptimized_verilog/synth_138/lib/NangateOpenCellLibrary.db'
+
+
+Note: Symbol # after min delay cost means estimated hold TNS across all active scenarios 
+
+
+  Optimization Complete
+  ---------------------
+Warning: Design 'top' contains 3 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+     Net 'u_controller/*Logic1*': 1122 load(s), 1 driver(s)
+     Net 'g_pe[31].u_processing_element/rst_n': 5172 load(s), 1 driver(s)
+     Net 'u_controller/clk_gate_memb_offset_q_reg/TE': 2148 load(s), 1 driver(s)
+Information: State dependent leakage is now switched from off to on.
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated black box outputs. (PWR-428)
+1
+# Final compile at CLK_PERIOD (only when PRE_PERIOD > 0).
+# A compile at a period close to what the design can reach has, in every run
+# so far, finished 0.10-0.17 ns over it (Run J at 1.25 ns ended at 1.42 ns,
+# while the same RTL reached 1.20 ns when asked for 1.10 ns): the
+# architectures DC picks for a looser target turn out slower than it
+# estimated. Compiling first at a shorter period makes it pick the fast ones;
+# the incremental compile then re-optimizes the netlist (recovering area and
+# power where there is slack) under the real constraints at CLK_PERIOD.
+if {$PRE_PERIOD > 0} {
+    create_clock $CLK -period $CLK_PERIOD
+    set_input_delay -clock $CLK [ expr $CLK_PERIOD*3/4 ] $all_inputs_wo_rst_clk
+    set_input_delay -clock $CLK 0 instruction_count
+    echo "Re-optimizing at CLK_PERIOD = $CLK_PERIOD (first compile was at $PRE_PERIOD)"
+    compile_ultra -incremental
+}
+# INCREMENTAL=1: up to two more incremental compiles at CLK_PERIOD while the
+# worst slack is negative and still improving.
+proc worst_slack {} {
+    set s 0
+    catch { set s [get_attribute [get_timing_paths -max_paths 1] slack] }
+    if {$s == ""} { set s 0 }
+    return $s
+}
+if {![info exists INCREMENTAL]} { set INCREMENTAL 0 }
+if {$INCREMENTAL} {
+    # With BOTTOM_UP the PEs are still dont_touch, so these passes could not
+    # fix a path inside a PE (where a small miss is most likely). Release them
+    # so DC can fix paths anywhere; the clock and constraints stay the same.
+    if {$BOTTOM_UP && [worst_slack] < 0} {
+        set_dont_touch [get_cells -hierarchical -filter "ref_name==$PE_DESIGN"] false
+    }
+    for {set pass 1} {$pass <= 2} {incr pass} {
+        set wns [worst_slack]
+        echo "Worst slack before incremental pass $pass: $wns"
+        if {$wns >= 0} { break }
+        compile_ultra -incremental
+        if {[worst_slack] <= $wns + 0.005} {
+            echo "Incremental pass $pass did not improve the worst slack; stopping"
+            break
+        }
+    }
+    echo "Worst slack after incremental passes: [worst_slack]"
+}
+Information: Updating design information... (UID-85)
+Warning: Design 'top' contains 3 high-fanout nets. A fanout number of 1000 will be used for delay calculations involving these nets. (TIM-134)
+Worst slack before incremental pass 1: 0.000212431
+Worst slack after incremental passes: 0.000212431
+##########################
+# Generate Reports 
+##########################
+redirect "reports/design_report" { report_design }
+check_design
+ 
+****************************************
+check_design summary:
+Version:     S-2021.06-SP5-4
+Date:        Tue Dec  1 15:42:48 2026
+****************************************
+
+                   Name                                            Total
+--------------------------------------------------------------------------------
+Cells                                                              16
+    Cells do not drive (LINT-1)                                     1
+    Connected to power or ground (LINT-32)                         15
+
+Designs                                                             5
+    Design has no outputs ports (LINT-25)                           1
+    Black box (LINT-55)                                             4
+--------------------------------------------------------------------------------
+
+Warning: In design 'top', cell 'u_buffer/u_output_mem' does not drive any nets. (LINT-1)
+Warning: Design 'top' does not have any output ports. (LINT-25)
+Warning: In design 'top', a pin on submodule 'u_controller/clk_gate_inst_q_reg[buf_instruction][opcode]' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'top', a pin on submodule 'u_controller/clk_gate_memb_offset_q_reg' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'top', a pin on submodule 'u_buffer/clk_gate_read_mode_q_reg' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'clk_gate_inst1_q_reg[opcode]' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'clk_gate_inst2_q_reg[opcode]' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'clk_gate_inst3_q_reg[opcode]' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'clk_gate_inst4_q_reg[opcode]' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'clk_gate_inst_q_reg[opcode]' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'clk_gate_acc_q_reg' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'clk_gate_out_q_reg' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'u_mult/clk_gate_res_q_reg' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'u_mult/clk_gate_dec3_reg' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'u_mult/clk_gate_dec2_reg' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'u_mult/clk_gate_dec1_reg' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Warning: In design 'processing_element', a pin on submodule 'u_mult/clk_gate_dec0_reg' is connected to logic 1 or logic 0. (LINT-32)
+   Pin 'TE' is connected to logic 0. 
+Information: Design 'array_DW1024_NW65536_AW16' does not contain any cells or nets. (LINT-55)
+Information: Design 'array_DW32_NW16384_AW14' does not contain any cells or nets. (LINT-55)
+Information: Design 'array_DW1024_NW65536_AW16_INITIALIZE_MEMORY1' does not contain any cells or nets. (LINT-55)
+Information: Design 'array_DW63_NW128_AW7' does not contain any cells or nets. (LINT-55)
+1
+redirect "reports/design_check" {check_design }
+report_area 
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Tue Dec  1 15:42:50 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/raigosa/ee271-bu/part3/unoptimized_verilog/synth_138/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         5205
+Number of nets:                        404247
+Number of cells:                       366698
+Number of combinational cells:         338716
+Number of sequential cells:             27432
+Number of macros/black boxes:               0
+Number of buf/inv:                      45095
+Number of references:                      36
+
+Combinational area:             417249.727302
+Buf/Inv area:                    25837.378115
+Noncombinational area:          128150.019342
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                545399.746644
+Total area:                 undefined
+1
+redirect "reports/area_report" { report_area }
+report_area -hierarchy
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Tue Dec  1 15:42:51 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/raigosa/ee271-bu/part3/unoptimized_verilog/synth_138/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         5205
+Number of nets:                        404247
+Number of cells:                       366698
+Number of combinational cells:         338716
+Number of sequential cells:             27432
+Number of macros/black boxes:               0
+Number of buf/inv:                      45095
+Number of references:                      36
+
+Combinational area:             417249.727302
+Buf/Inv area:                    25837.378115
+Noncombinational area:          128150.019342
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                545399.746644
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area              Local cell area
+                                  --------------------  -------------------------------- 
+Hierarchical cell                 Absolute     Percent  Combi-       Noncombi-    Black-
+                                  Total        Total    national     national     boxes   Design
+--------------------------------  -----------  -------  -----------  -----------  ------  -----------------------------------------
+top                               545399.7466    100.0     510.7200    2100.8681  0.0000  top
+g_pe[0].u_processing_element       16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[0].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[0].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[0].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[0].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[0].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[0].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[0].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[0].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[0].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[0].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[0].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[0].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[10].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[10].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[10].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[10].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[10].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[10].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[10].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[10].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[10].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[10].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[10].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[10].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[10].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[11].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[11].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[11].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[11].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[11].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[11].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[11].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[11].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[11].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[11].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[11].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[11].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[11].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[12].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[12].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[12].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[12].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[12].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[12].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[12].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[12].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[12].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[12].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[12].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[12].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[12].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[13].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[13].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[13].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[13].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[13].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[13].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[13].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[13].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[13].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[13].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[13].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[13].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[13].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[14].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[14].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[14].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[14].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[14].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[14].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[14].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[14].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[14].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[14].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[14].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[14].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[14].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[15].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[15].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[15].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[15].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[15].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[15].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[15].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[15].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[15].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[15].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[15].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[15].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[15].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[16].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[16].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[16].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[16].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[16].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[16].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[16].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[16].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[16].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[16].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[16].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[16].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[16].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[17].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[17].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[17].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[17].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[17].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[17].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[17].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[17].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[17].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[17].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[17].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[17].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[17].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[18].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[18].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[18].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[18].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[18].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[18].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[18].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[18].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[18].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[18].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[18].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[18].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[18].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[19].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[19].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[19].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[19].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[19].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[19].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[19].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[19].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[19].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[19].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[19].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[19].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[19].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[1].u_processing_element       16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[1].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[1].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[1].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[1].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[1].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[1].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[1].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[1].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[1].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[1].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[1].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[1].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[20].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[20].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[20].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[20].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[20].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[20].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[20].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[20].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[20].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[20].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[20].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[20].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[20].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[21].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[21].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[21].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[21].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[21].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[21].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[21].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[21].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[21].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[21].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[21].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[21].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[21].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[22].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[22].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[22].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[22].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[22].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[22].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[22].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[22].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[22].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[22].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[22].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[22].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[22].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[23].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[23].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[23].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[23].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[23].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[23].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[23].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[23].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[23].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[23].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[23].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[23].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[23].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[24].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[24].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[24].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[24].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[24].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[24].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[24].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[24].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[24].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[24].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[24].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[24].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[24].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[25].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[25].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[25].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[25].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[25].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[25].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[25].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[25].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[25].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[25].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[25].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[25].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[25].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[26].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[26].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[26].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[26].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[26].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[26].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[26].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[26].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[26].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[26].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[26].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[26].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[26].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[27].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[27].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[27].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[27].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[27].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[27].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[27].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[27].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[27].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[27].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[27].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[27].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[27].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[28].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[28].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[28].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[28].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[28].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[28].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[28].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[28].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[28].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[28].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[28].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[28].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[28].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[29].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[29].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[29].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[29].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[29].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[29].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[29].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[29].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[29].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[29].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[29].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[29].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[29].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[2].u_processing_element       16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[2].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[2].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[2].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[2].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[2].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[2].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[2].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[2].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[2].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[2].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[2].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[2].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[30].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[30].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[30].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[30].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[30].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[30].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[30].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[30].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[30].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[30].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[30].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[30].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[30].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[31].u_processing_element      16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[31].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[31].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[31].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[31].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[31].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[31].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[31].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[31].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[31].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[31].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[31].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[31].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[3].u_processing_element       16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[3].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[3].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[3].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[3].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[3].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[3].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[3].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[3].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[3].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[3].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[3].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[3].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[4].u_processing_element       16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[4].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[4].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[4].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[4].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[4].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[4].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[4].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[4].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[4].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[4].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[4].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[4].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[5].u_processing_element       16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[5].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[5].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[5].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[5].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[5].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[5].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[5].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[5].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[5].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[5].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[5].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[5].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[6].u_processing_element       16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[6].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[6].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[6].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[6].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[6].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[6].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[6].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[6].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[6].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[6].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[6].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[6].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[7].u_processing_element       16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[7].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[7].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[7].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[7].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[7].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[7].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[7].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[7].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[7].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[7].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[7].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[7].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[8].u_processing_element       16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[8].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[8].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[8].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[8].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[8].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[8].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[8].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[8].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[8].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[8].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[8].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[8].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+g_pe[9].u_processing_element       16961.7559      3.1   13023.0940    3890.7819  0.0000  processing_element
+g_pe[9].u_processing_element/clk_gate_acc_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_2
+g_pe[9].u_processing_element/clk_gate_inst1_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0
+g_pe[9].u_processing_element/clk_gate_inst2_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_6
+g_pe[9].u_processing_element/clk_gate_inst3_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_5
+g_pe[9].u_processing_element/clk_gate_inst4_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_4
+g_pe[9].u_processing_element/clk_gate_inst_q_reg[opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3
+g_pe[9].u_processing_element/clk_gate_out_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_1
+g_pe[9].u_processing_element/u_mult/clk_gate_dec0_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_0
+g_pe[9].u_processing_element/u_mult/clk_gate_dec1_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_4
+g_pe[9].u_processing_element/u_mult/clk_gate_dec2_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_3
+g_pe[9].u_processing_element/u_mult/clk_gate_dec3_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_2
+g_pe[9].u_processing_element/u_mult/clk_gate_res_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_pe_mult_1
+u_buffer/clk_gate_read_mode_q_reg      3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_buffer
+u_controller/clk_gate_inst_q_reg[buf_instruction][opcode]
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_controller_2
+u_controller/clk_gate_memb_offset_q_reg
+                                       3.9900      0.0       0.0000       3.9900  0.0000  SNPS_CLOCK_GATE_HIGH_controller_0
+--------------------------------  -----------  -------  -----------  -----------  ------  -----------------------------------------
+Total                                                   417249.7273  128150.0193  0.0000
+
+1
+redirect "reports/area_report_hier" { report_area -hierarchy }
+report_power
+ 
+****************************************
+Report : power
+        -analysis_effort low
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Tue Dec  1 15:43:00 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/raigosa/ee271-bu/part3/unoptimized_verilog/synth_138/lib/NangateOpenCellLibrary.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+top                    1K_hvratio_1_4    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+  Cell Internal Power  =  16.6346 mW   (66%)
+  Net Switching Power  =   8.6522 mW   (34%)
+                         ---------
+Total Dynamic Power    =  25.2868 mW  (100%)
+
+Cell Leakage Power     =  11.3720 mW
+
+
+                 Internal         Switching           Leakage            Total
+Power Group      Power            Power               Power              Power   (   %    )  Attrs
+--------------------------------------------------------------------------------------------------
+io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+black_box          0.0000           80.8171            0.0000           80.8171  (   0.22%)
+clock_network  2.3232e+03        2.1100e+03        5.4389e+04        4.4876e+03  (  12.24%)
+register       1.0384e+04        1.4942e+03        2.1062e+06        1.3984e+04  (  38.15%)
+sequential         2.0602        6.9266e-02          554.5254            2.6840  (   0.01%)
+combinational  3.9254e+03        4.9668e+03        9.2109e+06        1.8103e+04  (  49.38%)
+--------------------------------------------------------------------------------------------------
+Total          1.6635e+04 uW     8.6518e+03 uW     1.1372e+07 nW     3.6659e+04 uW
+1
+redirect "reports/power_report" { report_power -analysis_effort hi }
+report_timing
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Tue Dec  1 15:48:04 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: g_pe[0].u_processing_element/inst_q_reg[value][0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: g_pe[0].u_processing_element/acc_q_reg[43]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  top                1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                                   0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  g_pe[0].u_processing_element/inst_q_reg[value][0]/CK (DFFR_X1)
+                                                          0.00       0.00 r
+  g_pe[0].u_processing_element/inst_q_reg[value][0]/Q (DFFR_X1)
+                                                          0.10       0.10 f
+  g_pe[0].u_processing_element/U6497/ZN (AND2_X1)         0.05       0.15 f
+  g_pe[0].u_processing_element/U6502/ZN (INV_X1)          0.05       0.20 r
+  g_pe[0].u_processing_element/U4073/ZN (INV_X1)          0.07       0.27 f
+  g_pe[0].u_processing_element/U6769/ZN (NAND2_X1)        0.06       0.32 r
+  g_pe[0].u_processing_element/U6770/ZN (OAI21_X1)        0.03       0.35 f
+  g_pe[0].u_processing_element/U3929/ZN (OR2_X1)          0.07       0.42 f
+  g_pe[0].u_processing_element/U6771/Z (MUX2_X1)          0.09       0.51 f
+  g_pe[0].u_processing_element/U7317/ZN (NAND2_X1)        0.04       0.55 r
+  g_pe[0].u_processing_element/U7319/ZN (NAND4_X1)        0.04       0.59 f
+  g_pe[0].u_processing_element/U7320/ZN (OAI21_X1)        0.05       0.64 r
+  g_pe[0].u_processing_element/U7322/ZN (NAND2_X1)        0.03       0.67 f
+  g_pe[0].u_processing_element/U7348/ZN (NAND2_X1)        0.03       0.70 r
+  g_pe[0].u_processing_element/U7349/ZN (INV_X1)          0.02       0.72 f
+  g_pe[0].u_processing_element/U7350/ZN (AOI21_X1)        0.06       0.79 r
+  g_pe[0].u_processing_element/U7352/ZN (OAI21_X1)        0.04       0.83 f
+  g_pe[0].u_processing_element/U7358/ZN (AOI21_X1)        0.06       0.88 r
+  g_pe[0].u_processing_element/U8045/ZN (OAI21_X1)        0.04       0.92 f
+  g_pe[0].u_processing_element/U5217/ZN (AOI21_X2)        0.07       1.00 r
+  g_pe[0].u_processing_element/U9872/ZN (INV_X1)          0.03       1.02 f
+  g_pe[0].u_processing_element/U9873/ZN (AOI21_X1)        0.05       1.08 r
+  g_pe[0].u_processing_element/U4276/ZN (NAND3_X1)        0.04       1.12 f
+  g_pe[0].u_processing_element/U4278/ZN (NAND2_X1)        0.04       1.16 r
+  g_pe[0].u_processing_element/U11765/ZN (INV_X1)         0.03       1.19 f
+  g_pe[0].u_processing_element/U12838/ZN (AOI21_X1)       0.04       1.23 r
+  g_pe[0].u_processing_element/U5397/ZN (XNOR2_X1)        0.06       1.29 r
+  g_pe[0].u_processing_element/U12842/ZN (NAND4_X1)       0.04       1.33 f
+  g_pe[0].u_processing_element/acc_q_reg[43]/D (DFFR_X1)
+                                                          0.01       1.34 f
+  data arrival time                                                  1.34
+
+  clock clk (rise edge)                                   1.38       1.38
+  clock network delay (ideal)                             0.00       1.38
+  g_pe[0].u_processing_element/acc_q_reg[43]/CK (DFFR_X1)
+                                                          0.00       1.38 r
+  library setup time                                     -0.04       1.34
+  data required time                                                 1.34
+  --------------------------------------------------------------------------
+  data required time                                                 1.34
+  data arrival time                                                 -1.34
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+1
+redirect "reports/timing_report_maxsm" { report_timing -significant_digits 4 }
+report_qor
+ 
+****************************************
+Report : qor
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Tue Dec  1 15:48:04 2026
+****************************************
+
+
+  Timing Path Group 'clk'
+  -----------------------------------
+  Levels of Logic:              26.00
+  Critical Path Length:          1.34
+  Critical Path Slack:           0.00
+  Critical Path Clk Period:      1.38
+  Total Negative Slack:          0.00
+  No. of Violating Paths:        0.00
+  Worst Hold Violation:          0.00
+  Total Hold Violation:          0.00
+  No. of Hold Violations:        0.00
+  -----------------------------------
+
+
+  Cell Count
+  -----------------------------------
+  Hierarchical Cell Count:        419
+  Hierarchical Port Count:       5196
+  Leaf Cell Count:             366148
+  Buf/Inv Cell Count:           45095
+  Buf Cell Count:                4690
+  Inv Cell Count:               40405
+  CT Buf/Inv Cell Count:            0
+  Combinational Cell Count:    338720
+  Sequential Cell Count:        27428
+  Macro Count:                      0
+  -----------------------------------
+
+
+  Area
+  -----------------------------------
+  Combinational Area:   417249.727302
+  Noncombinational Area:
+                        128150.019342
+  Buf/Inv Area:          25837.378115
+  Total Buffer Area:          4128.85
+  Total Inverter Area:       21708.53
+  Macro/Black Box Area:      0.000000
+  Net Area:                  0.000000
+  -----------------------------------
+  Cell Area:            545399.746644
+  Design Area:          545399.746644
+
+
+  Design Rules
+  -----------------------------------
+  Total Number of Nets:        416225
+  Nets With Violations:             1
+  Max Trans Violations:             0
+  Max Cap Violations:               0
+  Max Fanout Violations:            1
+  -----------------------------------
+
+
+  Hostname: caddy06.stanford.edu
+
+  Compile CPU Statistics
+  -----------------------------------------
+  Resource Sharing:                    0.52
+  Logic Optimization:                 65.16
+  Mapping Optimization:              191.20
+  -----------------------------------------
+  Overall Compile Time:              682.03
+  Overall Compile Wall Clock Time:   967.50
+
+  --------------------------------------------------------------------
+
+  Design  WNS: 0.00  TNS: 0.00  Number of Violating Paths: 0
+
+
+  Design (Hold)  WNS: 0.00  TNS: 0.00  Number of Violating Paths: 0
+
+  --------------------------------------------------------------------
+
+
+1
+redirect "reports/qor_report" { report_qor }
+check_error
+0
+redirect "reports/error_checking_report" { check_error }
+redirect "reports/clock_gating_report" { report_clock_gating }
+###################################
+# Save the Design DataBase
+###################################
+write -format verilog -hierarchy -output "netlist/top.mapped.v"
+Writing verilog file '/home/users/raigosa/ee271-bu/part3/unoptimized_verilog/synth_138/netlist/top.mapped.v'.
+1
+#Concise Results in a singular file
+echo $CLK_PERIOD >> results.txt
+sh cat reports/error_checking_report >> results.txt
+sh grep -i slack reports/timing_report_maxsm >> results.txt
+sh cat reports/power_report | grep Total >> results.txt
+sh cat reports/power_report | grep Cell | grep Leakage >> results.txt
+sh cat reports/area_report | grep Total | grep cell >> results.txt
+exit 
+
+Memory usage for this session 915 Mbytes.
+Memory usage for this session including child processes 915 Mbytes.
+CPU usage for this session 1186 seconds ( 0.33 hours ).
+Elapsed time for this session 1724 seconds ( 0.48 hours ).
+
+Thank you...
