@@ -129,13 +129,17 @@ if {!$REG_MERGE} {
     set compile_enable_register_merging false
 }
 
-# compile_ultra needs a DC-Expert license. If the class pool is full, DC skips
-# it and still writes (meaningless, area 0) reports, so wait for one instead.
-while {[get_license DC-Expert] == 0} {
-    echo "Waiting for a DC-Expert license..."
+# compile_ultra needs DC-Expert licenses. If the class pool is full, DC skips
+# it and still writes (meaningless, area 0) reports, so wait for them instead.
+# With max_cores 16 (set above) the multicore compile takes 2 DC-Expert
+# licenses, so reserve both here. Waiting for only one let a run start, then
+# fail when compile_ultra asked for the second one and the pool was full
+# (SEC-50). 2 is also the most each group may hold.
+while {[get_license -quantity 2 DC-Expert] == 0} {
+    echo "Waiting for 2 DC-Expert licenses..."
     sh sleep 120
 }
-echo "DC-Expert license acquired"
+echo "DC-Expert licenses acquired"
 
 # POWER SAVING 2 of 2 (clock gating), paired with the PE's per-register write
 # enables: power 18.84 -> 15.96 mW, area -13%, FoM 2,528 -> 1,861.
