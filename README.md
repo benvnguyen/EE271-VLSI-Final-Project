@@ -100,7 +100,7 @@ Each step was its own pull request (#24–#32, then #45 and #46). The time term 
 
 We first reached 85.5 at 1.33 ns with a compile that ran at 1.20 ns before re-optimizing at 1.33 ns. Course staff later said timing has to be met by synthesizing at the same clock used in the FoM, and that compiling at a tighter clock first isn't fair to other groups (Ed #320 and #345). A single compile of the whole design always landed 0.10–0.25 ns over its target, so we switched to a bottom-up compile, which staff allowed (Ed #336). Every compile in the final run uses 1.38 ns. We also tried shortening the multiplier's first stage (#47): it met 1.33 ns, but the extra area and power made the FoM 108.5, so it isn't used.
 
-Two diagrams explain the trickiest steps: [the controller pipeline (#26)](part3/docs/diagrams/controller-pipeline.svg) and [the byte-product multiplier (#31)](part3/docs/diagrams/byte-multiplier.svg).
+Three diagrams explain the trickiest steps: [the controller pipeline (#26)](part3/docs/diagrams/controller-pipeline.svg), [the byte-product multiplier (#31)](part3/docs/diagrams/byte-multiplier.svg), and [how the INT32 product is added in two stages (#32)](part3/docs/diagrams/int32-assembly.svg).
 
 ### Running
 
