@@ -1,0 +1,911 @@
+make[1]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing'
+ivd-gv --pe_count 32 --out ./testbench/defines.sv
+sed 's/VERILOG_DIR/unoptimized_verilog/g' ./testbench/tb_top.f > ./testbench/tb_top_tmp.f
+vcs -sverilog -full64 -timescale=1ns/1ps -debug -licqueue -f ./testbench/tb_top_tmp.f -top tb_top
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'Rocky Linux release 8.10 (Green Obsidian)' is not supported 
+  on 'x86_64' officially, assuming linux compatibility by default. Set 
+  VCS_ARCH_OVERRIDE to linux or suse32 to override.
+  Please refer to release notes for information on supported platforms.
+
+
+Warning-[DEBUG_DEP] Option will be deprecated
+  The option '-debug' will be deprecated in a future release.  Please use 
+  '-debug_acc+pp+f+dmptf -debug_region+cell+encrypt' instead.
+
+*** Using c compiler gcc instead of cc ...
+                         Chronologic VCS (TM)
+       Version S-2021.09-SP1_Full64 -- Thu Dec  3 10:57:14 2026
+
+                    Copyright (c) 1991 - 2021 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file './testbench/tb_top.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file './testbench/tb_top.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/top.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/top.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/buffer.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/buffer.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/controller.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/controller.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/instruction_memory.sv'
+Parsing library directory file '../unoptimized_verilog/logical/processing_element.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/processing_element.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/array.sv'
+Parsing library directory file '../unoptimized_verilog/logical/pe_mult.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/pe_mult.sv'.
+Top Level Modules:
+       tb_top
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+
+4 modules and 0 UDP read.
+recompiling module vector_decoder
+recompiling module tb_top
+recompiling module processing_element
+recompiling module array
+All of 4 modules done
+make[2]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+make[2]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+make[2]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+if [ -x ../simv ]; then chmod a-x ../simv; fi
+g++  -o ../simv      -rdynamic  -Wl,-rpath='$ORIGIN'/simv.daidir -Wl,-rpath=./simv.daidir -Wl,-rpath=/cad/synopsys/vcs/S-2021.09-SP1/linux64/lib -L/cad/synopsys/vcs/S-2021.09-SP1/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1   objs/amcQw_d.o   _2808857_archive_1.so  SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o           -lvirsim -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -luclinative /cad/synopsys/vcs/S-2021.09-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /cad/synopsys/vcs/S-2021.09-SP1/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+../simv up to date
+make[2]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+CPU time: 1.108 seconds to compile + .694 seconds to elab + .425 seconds to link
+rm ./testbench/tb_top_tmp.f
+rm -rf software/instructions
+python3 generate_instruction_tests.py software/instructions --pe_count $(awk '$2 == "PE_COUNT" {print $3}' ./testbench/defines.sv)
+Running software/instructions/int16-0
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:57 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int16-0/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int16-0/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int16-0/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int16-0/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1855000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1855000] tb_top: Computation took 185 clock cycles.
+Stopping assertion attempts at time 1855000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1857000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1857000 ps
+CPU Time:      3.260 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:57:31 2026
+[32mTest PASSED![0m
+Running software/instructions/int16-1
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:57 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int16-1/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int16-1/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int16-1/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int16-1/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1845000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1845000] tb_top: Computation took 184 clock cycles.
+Stopping assertion attempts at time 1845000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1847000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1847000 ps
+CPU Time:      3.330 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:57:40 2026
+[32mTest PASSED![0m
+Running software/instructions/int16-2
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:57 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int16-2/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int16-2/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int16-2/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int16-2/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1845000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1845000] tb_top: Computation took 184 clock cycles.
+Stopping assertion attempts at time 1845000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1847000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1847000 ps
+CPU Time:      3.280 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:57:48 2026
+[32mTest PASSED![0m
+Running software/instructions/int16-3
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:57 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int16-3/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int16-3/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int16-3/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int16-3/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1845000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1845000] tb_top: Computation took 184 clock cycles.
+Stopping assertion attempts at time 1845000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1847000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1847000 ps
+CPU Time:      3.310 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:57:56 2026
+[32mTest PASSED![0m
+Running software/instructions/int16-4
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:58 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 88.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int16-4/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int16-4/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int16-4/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int16-4/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1425000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1425000] tb_top: Computation took 142 clock cycles.
+Stopping assertion attempts at time 1425000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1427000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1427000 ps
+CPU Time:      3.260 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:58:05 2026
+[32mTest PASSED![0m
+Running software/instructions/int16-5
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:58 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 61.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int16-5/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int16-5/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int16-5/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int16-5/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1065000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1065000] tb_top: Computation took 106 clock cycles.
+Stopping assertion attempts at time 1065000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1067000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1067000 ps
+CPU Time:      3.320 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:58:13 2026
+[32mTest PASSED![0m
+Running software/instructions/int32-0
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:58 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int32-0/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int32-0/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int32-0/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int32-0/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1855000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1855000] tb_top: Computation took 185 clock cycles.
+Stopping assertion attempts at time 1855000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1857000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1857000 ps
+CPU Time:      3.290 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:58:22 2026
+[32mTest PASSED![0m
+Running software/instructions/int32-1
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:58 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int32-1/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int32-1/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int32-1/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int32-1/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1845000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1845000] tb_top: Computation took 184 clock cycles.
+Stopping assertion attempts at time 1845000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1847000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1847000 ps
+CPU Time:      3.280 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:58:30 2026
+[32mTest PASSED![0m
+Running software/instructions/int32-2
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:58 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int32-2/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int32-2/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int32-2/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int32-2/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1845000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1845000] tb_top: Computation took 184 clock cycles.
+Stopping assertion attempts at time 1845000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1847000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1847000 ps
+CPU Time:      3.280 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:58:39 2026
+[32mTest PASSED![0m
+Running software/instructions/int32-3
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:58 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int32-3/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int32-3/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int32-3/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int32-3/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1845000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1845000] tb_top: Computation took 184 clock cycles.
+Stopping assertion attempts at time 1845000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1847000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1847000 ps
+CPU Time:      3.210 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:58:47 2026
+[32mTest PASSED![0m
+Running software/instructions/int32-4
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:58 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 88.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int32-4/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int32-4/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int32-4/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int32-4/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1425000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1425000] tb_top: Computation took 142 clock cycles.
+Stopping assertion attempts at time 1425000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1427000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1427000 ps
+CPU Time:      3.260 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:58:55 2026
+[32mTest PASSED![0m
+Running software/instructions/int32-5
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:59 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 61.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int32-5/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int32-5/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int32-5/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int32-5/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1065000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1065000] tb_top: Computation took 106 clock cycles.
+Stopping assertion attempts at time 1065000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1067000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1067000 ps
+CPU Time:      3.280 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:59:04 2026
+[32mTest PASSED![0m
+Running software/instructions/int8-0
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:59 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int8-0/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int8-0/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int8-0/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int8-0/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1855000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1855000] tb_top: Computation took 185 clock cycles.
+Stopping assertion attempts at time 1855000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1857000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1857000 ps
+CPU Time:      3.240 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:59:12 2026
+[32mTest PASSED![0m
+Running software/instructions/int8-1
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:59 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int8-1/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int8-1/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int8-1/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int8-1/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1845000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1845000] tb_top: Computation took 184 clock cycles.
+Stopping assertion attempts at time 1845000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1847000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1847000 ps
+CPU Time:      3.260 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:59:20 2026
+[32mTest PASSED![0m
+Running software/instructions/int8-2
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:59 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int8-2/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int8-2/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int8-2/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int8-2/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1845000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1845000] tb_top: Computation took 184 clock cycles.
+Stopping assertion attempts at time 1845000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1847000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1847000 ps
+CPU Time:      3.250 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:59:28 2026
+[32mTest PASSED![0m
+Running software/instructions/int8-3
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:59 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 116.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int8-3/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int8-3/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int8-3/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int8-3/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1845000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1845000] tb_top: Computation took 184 clock cycles.
+Stopping assertion attempts at time 1845000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1847000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1847000 ps
+CPU Time:      3.380 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:59:36 2026
+[32mTest PASSED![0m
+Running software/instructions/int8-4
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:59 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 88.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int8-4/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int8-4/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int8-4/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int8-4/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1425000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1425000] tb_top: Computation took 142 clock cycles.
+Stopping assertion attempts at time 1425000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1427000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1427000 ps
+CPU Time:      3.230 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:59:44 2026
+[32mTest PASSED![0m
+Running software/instructions/int8-5
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:59 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 61.
+[0] tb_top: OUTPUT_FILE IS software/instructions/int8-5/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/int8-5/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/int8-5/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/int8-5/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[1065000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[1065000] tb_top: Computation took 106 clock cycles.
+Stopping assertion attempts at time 1065000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time              1067000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 1067000 ps
+CPU Time:      3.210 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 10:59:53 2026
+[32mTest PASSED![0m
+Running software/instructions/matrix-int16
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 10:59 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 12.
+[0] tb_top: OUTPUT_FILE IS software/instructions/matrix-int16/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/matrix-int16/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/matrix-int16/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/matrix-int16/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[395000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[395000] tb_top: Computation took 39 clock cycles.
+Stopping assertion attempts at time 395000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time               397000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 397000 ps
+CPU Time:      3.290 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 11:00:02 2026
+[32mTest PASSED![0m
+Running software/instructions/matrix-int32
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 11:00 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 12.
+[0] tb_top: OUTPUT_FILE IS software/instructions/matrix-int32/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/matrix-int32/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/matrix-int32/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/matrix-int32/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[395000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[395000] tb_top: Computation took 39 clock cycles.
+Stopping assertion attempts at time 395000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time               397000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 397000 ps
+CPU Time:      3.190 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 11:00:10 2026
+[32mTest PASSED![0m
+Running software/instructions/matrix-int8
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 11:00 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 12.
+[0] tb_top: OUTPUT_FILE IS software/instructions/matrix-int8/result.bits.
+[0] tb_top: INST_FILE IS software/instructions/matrix-int8/inst.bits.
+[0] tb_top: MEM0_FILE IS software/instructions/matrix-int8/mem0.bits.
+[0] tb_top: MEM1_FILE IS software/instructions/matrix-int8/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[395000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[395000] tb_top: Computation took 39 clock cycles.
+Stopping assertion attempts at time 395000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time               397000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 397000 ps
+CPU Time:      3.180 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 11:00:19 2026
+[32mTest PASSED![0m
+make[1]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing'
+make[1]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing'
+rm -f result.bits out.bits
+mkdir -p software
+cd software && ivd-mg 1024 1024 -5 5 --out matrix.npy --seed     0
+cd software && ivd-mg 1024    1 -5 5 --out vector.npy --seed 12345
+cd software && ivd-cc --pe_count 32 matrix.npy vector.npy INT8 --out_mem0 mem0.bits --out_mem1 mem1.bits --out_asm mat_mul.asm
+cd software && ivd-as mat_mul.asm --out inst.bits
+ivd-gv --pe_count 32 --out ./testbench/defines.sv
+sed 's/VERILOG_DIR/unoptimized_verilog/g' ./testbench/tb_top.f > ./testbench/tb_top_tmp.f
+vcs -sverilog -full64 -timescale=1ns/1ps -debug -licqueue -f ./testbench/tb_top_tmp.f -top tb_top
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'Rocky Linux release 8.10 (Green Obsidian)' is not supported 
+  on 'x86_64' officially, assuming linux compatibility by default. Set 
+  VCS_ARCH_OVERRIDE to linux or suse32 to override.
+  Please refer to release notes for information on supported platforms.
+
+
+Warning-[DEBUG_DEP] Option will be deprecated
+  The option '-debug' will be deprecated in a future release.  Please use 
+  '-debug_acc+pp+f+dmptf -debug_region+cell+encrypt' instead.
+
+*** Using c compiler gcc instead of cc ...
+                         Chronologic VCS (TM)
+       Version S-2021.09-SP1_Full64 -- Thu Dec  3 11:00:35 2026
+
+                    Copyright (c) 1991 - 2021 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file './testbench/tb_top.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file './testbench/tb_top.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/top.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/top.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/buffer.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/buffer.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/controller.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/controller.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/instruction_memory.sv'
+Parsing library directory file '../unoptimized_verilog/logical/processing_element.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/processing_element.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/array.sv'
+Parsing library directory file '../unoptimized_verilog/logical/pe_mult.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/pe_mult.sv'.
+Top Level Modules:
+       tb_top
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+
+4 modules and 0 UDP read.
+	However, due to incremental compilation, no re-compilation is necessary.
+make[2]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+make[2]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+make[2]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+ld -shared  -Bsymbolic --no-relax  -o .//../simv.daidir//_cuarc0.so objs/amcQw_d.o 
+rm -f _cuarc0.so
+if [ -x ../simv ]; then chmod a-x ../simv; fi
+g++  -o ../simv      -rdynamic  -Wl,-rpath='$ORIGIN'/simv.daidir -Wl,-rpath=./simv.daidir -Wl,-rpath=/cad/synopsys/vcs/S-2021.09-SP1/linux64/lib -L/cad/synopsys/vcs/S-2021.09-SP1/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1     _2810459_archive_1.so _prev_archive_1.so _cuarc0.so  SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o           -lvirsim -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -luclinative /cad/synopsys/vcs/S-2021.09-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /cad/synopsys/vcs/S-2021.09-SP1/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+../simv up to date
+make[2]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+CPU time: .824 seconds to compile + .737 seconds to elab + .363 seconds to link
+rm ./testbench/tb_top_tmp.f
+ivd-sim --pe_count 32 --instruction_bits ./software/inst.bits --mem0_bits ./software/mem0.bits --mem1_bits ./software/mem1.bits
+export num_insts=$( echo $(( $(wc -l < ./software/mat_mul.asm) + 1 )) ); \
+./simv +INST_COUNT=$num_insts +INST_FILE=./software/inst.bits +MEM0_FILE=./software/mem0.bits +MEM1_FILE=./software/mem1.bits +TIMEOUT=10000000 +OUTPUT_FILE=result.bits
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 11:01 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 33.
+[0] tb_top: OUTPUT_FILE IS result.bits.
+[0] tb_top: INST_FILE IS ./software/inst.bits.
+[0] tb_top: MEM0_FILE IS ./software/mem0.bits.
+[0] tb_top: MEM1_FILE IS ./software/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[82365000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[82365000] tb_top: Computation took 8236 clock cycles.
+Stopping assertion attempts at time 82365000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time             82367000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 82367000 ps
+CPU Time:     14.890 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 11:01:45 2026
+./check_results.sh result.bits out.bits
+[32mTest PASSED![0m
+make[1]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing'
+make[1]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing'
+rm -f result.bits out.bits
+mkdir -p software
+cd software && ivd-mg 512 512 -5 5 --out matrix.npy --seed     0
+cd software && ivd-mg 512   1 -5 5 --out vector.npy --seed 12345
+cd software && ivd-cc --pe_count 32 matrix.npy vector.npy INT16 --out_mem0 mem0.bits --out_mem1 mem1.bits --out_asm mat_mul.asm
+cd software && ivd-as mat_mul.asm --out inst.bits
+ivd-gv --pe_count 32 --out ./testbench/defines.sv
+sed 's/VERILOG_DIR/unoptimized_verilog/g' ./testbench/tb_top.f > ./testbench/tb_top_tmp.f
+vcs -sverilog -full64 -timescale=1ns/1ps -debug -licqueue -f ./testbench/tb_top_tmp.f -top tb_top
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'Rocky Linux release 8.10 (Green Obsidian)' is not supported 
+  on 'x86_64' officially, assuming linux compatibility by default. Set 
+  VCS_ARCH_OVERRIDE to linux or suse32 to override.
+  Please refer to release notes for information on supported platforms.
+
+
+Warning-[DEBUG_DEP] Option will be deprecated
+  The option '-debug' will be deprecated in a future release.  Please use 
+  '-debug_acc+pp+f+dmptf -debug_region+cell+encrypt' instead.
+
+*** Using c compiler gcc instead of cc ...
+                         Chronologic VCS (TM)
+       Version S-2021.09-SP1_Full64 -- Thu Dec  3 11:01:53 2026
+
+                    Copyright (c) 1991 - 2021 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file './testbench/tb_top.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file './testbench/tb_top.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/top.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/top.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/buffer.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/buffer.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/controller.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/controller.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/instruction_memory.sv'
+Parsing library directory file '../unoptimized_verilog/logical/processing_element.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/processing_element.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/array.sv'
+Parsing library directory file '../unoptimized_verilog/logical/pe_mult.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/pe_mult.sv'.
+Top Level Modules:
+       tb_top
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+
+4 modules and 0 UDP read.
+	However, due to incremental compilation, no re-compilation is necessary.
+make[2]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+make[2]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+make[2]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+ld -shared  -Bsymbolic --no-relax  -o .//../simv.daidir//_cuarc0.so objs/amcQw_d.o 
+rm -f _cuarc0.so
+if [ -x ../simv ]; then chmod a-x ../simv; fi
+g++  -o ../simv      -rdynamic  -Wl,-rpath='$ORIGIN'/simv.daidir -Wl,-rpath=./simv.daidir -Wl,-rpath=/cad/synopsys/vcs/S-2021.09-SP1/linux64/lib -L/cad/synopsys/vcs/S-2021.09-SP1/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1     _2811334_archive_1.so _prev_archive_1.so _cuarc0.so  SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o           -lvirsim -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -luclinative /cad/synopsys/vcs/S-2021.09-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /cad/synopsys/vcs/S-2021.09-SP1/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+../simv up to date
+make[2]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+CPU time: .853 seconds to compile + .671 seconds to elab + .385 seconds to link
+rm ./testbench/tb_top_tmp.f
+ivd-sim --pe_count 32 --instruction_bits ./software/inst.bits --mem0_bits ./software/mem0.bits --mem1_bits ./software/mem1.bits
+export num_insts=$( echo $(( $(wc -l < ./software/mat_mul.asm) + 1 )) ); \
+./simv +INST_COUNT=$num_insts +INST_FILE=./software/inst.bits +MEM0_FILE=./software/mem0.bits +MEM1_FILE=./software/mem1.bits +TIMEOUT=10000000 +OUTPUT_FILE=result.bits
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 11:02 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 33.
+[0] tb_top: OUTPUT_FILE IS result.bits.
+[0] tb_top: INST_FILE IS ./software/inst.bits.
+[0] tb_top: MEM0_FILE IS ./software/mem0.bits.
+[0] tb_top: MEM1_FILE IS ./software/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[41405000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[41405000] tb_top: Computation took 4140 clock cycles.
+Stopping assertion attempts at time 41405000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time             41407000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 41407000 ps
+CPU Time:      9.100 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 11:02:25 2026
+./check_results.sh result.bits out.bits
+[32mTest PASSED![0m
+make[1]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing'
+make[1]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing'
+rm -f result.bits out.bits
+mkdir -p software
+cd software && ivd-mg 256 256 -5 5 --out matrix.npy --seed     0
+cd software && ivd-mg 256   1 -5 5 --out vector.npy --seed 12345
+cd software && ivd-cc --pe_count 32 matrix.npy vector.npy INT32 --out_mem0 mem0.bits --out_mem1 mem1.bits --out_asm mat_mul.asm
+cd software && ivd-as mat_mul.asm --out inst.bits
+ivd-gv --pe_count 32 --out ./testbench/defines.sv
+sed 's/VERILOG_DIR/unoptimized_verilog/g' ./testbench/tb_top.f > ./testbench/tb_top_tmp.f
+vcs -sverilog -full64 -timescale=1ns/1ps -debug -licqueue -f ./testbench/tb_top_tmp.f -top tb_top
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'Rocky Linux release 8.10 (Green Obsidian)' is not supported 
+  on 'x86_64' officially, assuming linux compatibility by default. Set 
+  VCS_ARCH_OVERRIDE to linux or suse32 to override.
+  Please refer to release notes for information on supported platforms.
+
+
+Warning-[DEBUG_DEP] Option will be deprecated
+  The option '-debug' will be deprecated in a future release.  Please use 
+  '-debug_acc+pp+f+dmptf -debug_region+cell+encrypt' instead.
+
+*** Using c compiler gcc instead of cc ...
+                         Chronologic VCS (TM)
+       Version S-2021.09-SP1_Full64 -- Thu Dec  3 11:02:30 2026
+
+                    Copyright (c) 1991 - 2021 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file './testbench/tb_top.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file './testbench/tb_top.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/top.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/top.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/buffer.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/buffer.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/controller.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/controller.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/instruction_memory.sv'
+Parsing library directory file '../unoptimized_verilog/logical/processing_element.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/processing_element.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/array.sv'
+Parsing library directory file '../unoptimized_verilog/logical/pe_mult.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/pe_mult.sv'.
+Top Level Modules:
+       tb_top
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+
+4 modules and 0 UDP read.
+	However, due to incremental compilation, no re-compilation is necessary.
+make[2]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+make[2]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+make[2]: Entering directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+ld -shared  -Bsymbolic --no-relax  -o .//../simv.daidir//_cuarc0.so objs/amcQw_d.o 
+rm -f _cuarc0.so
+if [ -x ../simv ]; then chmod a-x ../simv; fi
+g++  -o ../simv      -rdynamic  -Wl,-rpath='$ORIGIN'/simv.daidir -Wl,-rpath=./simv.daidir -Wl,-rpath=/cad/synopsys/vcs/S-2021.09-SP1/linux64/lib -L/cad/synopsys/vcs/S-2021.09-SP1/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1     _2812012_archive_1.so _prev_archive_1.so _cuarc0.so  SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o           -lvirsim -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -luclinative /cad/synopsys/vcs/S-2021.09-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /cad/synopsys/vcs/S-2021.09-SP1/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+../simv up to date
+make[2]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing/csrc'
+CPU time: .751 seconds to compile + .609 seconds to elab + .359 seconds to link
+rm ./testbench/tb_top_tmp.f
+ivd-sim --pe_count 32 --instruction_bits ./software/inst.bits --mem0_bits ./software/mem0.bits --mem1_bits ./software/mem1.bits
+export num_insts=$( echo $(( $(wc -l < ./software/mat_mul.asm) + 1 )) ); \
+./simv +INST_COUNT=$num_insts +INST_FILE=./software/inst.bits +MEM0_FILE=./software/mem0.bits +MEM1_FILE=./software/mem1.bits +TIMEOUT=10000000 +OUTPUT_FILE=result.bits
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  3 11:02 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 33.
+[0] tb_top: OUTPUT_FILE IS result.bits.
+[0] tb_top: INST_FILE IS ./software/inst.bits.
+[0] tb_top: MEM0_FILE IS ./software/mem0.bits.
+[0] tb_top: MEM1_FILE IS ./software/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[20925000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[20925000] tb_top: Computation took 2092 clock cycles.
+Stopping assertion attempts at time 20925000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time             20927000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 20927000 ps
+CPU Time:      6.300 seconds;       Data structure size:  32.3Mb
+Thu Dec  3 11:02:50 2026
+./check_results.sh result.bits out.bits
+[32mTest PASSED![0m
+make[1]: Leaving directory '/home/users/raigosa/ee271-bu/part3/equivalence_testing'
